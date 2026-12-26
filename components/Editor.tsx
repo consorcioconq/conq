@@ -1,9 +1,8 @@
 "use client";
-import { createClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
-import { autorizarEnvio, buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
+import { buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
-import { comprimir, tamanho } from "@/lib/comprimir";
+import { enviarImagem } from "@/lib/enviar-imagem";
 import { conteudoPadrao, SECOES_SITE, type Conteudo, type SecaoId } from "@/lib/content";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -13,14 +12,19 @@ type Mudar = (valor: any) => void;
 const vazio = (campos: Campo[]): any =>
   Object.fromEntries(campos.map((c) => [c.chave, c.tipo === "lista" ? [vazio(c.campos)] : c.tipo === "grupo" ? vazio(c.campos) : ""]));
 
-async function enviarImagem(arquivo: File) {
-  const blob = await comprimir(arquivo);
-  const permissao = await autorizarEnvio(blob.type);
-  if (!permissao) throw new Error("Não foi possível autorizar o envio.");
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const { error } = await sb.storage.from("midia").uploadToSignedUrl(permissao.caminho, permissao.token, blob, { contentType: blob.type });
-  if (error) throw new Error("O envio falhou. Tente de novo.");
-  return { url: permissao.url, resumo: `${tamanho(arquivo.size)} → ${tamanho(blob.size)} (${blob.type.split("/")[1].toUpperCase()})` };
+// Grava um valor no caminho "secao.campo.0.texto"; "#n" indica o item de uma lista separada por vírgula.
+function gravar(alvo: any, caminho: string, valor: string): any {
+  const [rota, item] = caminho.split("#");
+  const [chave, ...resto] = rota.split(".");
+  if (!(chave in alvo)) return alvo;
+  const copia = Array.isArray(alvo) ? [...alvo] : { ...alvo };
+  if (resto.length) (copia as any)[chave] = gravar(alvo[chave], resto.join(".") + (item ? `#${item}` : ""), valor);
+  else if (item) {
+    const itens = String(alvo[chave]).split(",").map((x) => x.trim()).filter(Boolean);
+    itens[Number(item)] = valor.replace(/,/g, "");
+    (copia as any)[chave] = itens.join(", ");
+  } else (copia as any)[chave] = valor;
+  return copia;
 }
 
 function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: Mudar }) {
@@ -112,6 +116,9 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
   const rolagem = useRef(0);
   const salvo = useRef(inicial);
   const fila = useRef<Promise<unknown>>(Promise.resolve());
+  // Texto digitado na própria prévia já está na tela: salvar sem recarregar.
+  const digitadoNaPrevia = useRef(new WeakSet<Conteudo>());
+  const precisaRecarregar = useRef(false);
   const largura = celular ? 390 : 1280;
 
   const recarregar = () => {
@@ -124,6 +131,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
   // Salva o rascunho pouco depois da última alteração e atualiza a prévia.
   useEffect(() => {
     if (c === salvo.current) return;
+    if (!digitadoNaPrevia.current.has(c)) precisaRecarregar.current = true;
     setEstado("Salvando...");
     const espera = setTimeout(() => {
       fila.current = fila.current.then(async () => {
@@ -131,11 +139,26 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
         if (erro) return setEstado("Erro ao salvar: " + erro);
         salvo.current = c;
         setEstado("Rascunho salvo, ainda não publicado");
-        recarregar();
+        if (precisaRecarregar.current) { precisaRecarregar.current = false; recarregar(); }
       }).catch(() => setEstado("Erro ao salvar. Confira a conexão."));
     }, 900);
     return () => clearTimeout(espera);
   }, [c]);
+
+  useEffect(() => {
+    const receber = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== quadro.current?.contentWindow || e.data?.tipo !== "conq:editar") return;
+      const { caminho, valor } = e.data;
+      // Imagem precisa recarregar a prévia; texto, não.
+      setC((atual) => {
+        const novo: Conteudo = gravar(atual, String(caminho), String(valor));
+        if (!String(valor).startsWith("http")) digitadoNaPrevia.current.add(novo);
+        return novo;
+      });
+    };
+    addEventListener("message", receber);
+    return () => removeEventListener("message", receber);
+  }, []);
 
   useEffect(() => {
     const ajustar = () => setEscala(Math.min(1, (moldura.current?.clientWidth ?? largura) / largura));
@@ -169,7 +192,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
   return (
     <div className="ed">
       <div className="ed-barra">
-        <span role="status">{estado}</span>
+        <span role="status">{estado} · Na prévia, clique num texto ou numa foto para editar.</span>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
         <button type="button" className="ed-botao" onClick={() => confirm("Restaurar o padrão do site? Textos, cores, ordem, layouts e imagens voltam ao original no rascunho. O site só muda quando você publicar.") && setC(structuredClone(conteudoPadrao))}>Restaurar padrão</button>
         <button type="button" className="btn peq" onClick={aoPublicar}>Publicar</button>

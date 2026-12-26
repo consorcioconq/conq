@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 
-const SURGEM = ".secao > .selo, .secao > h2, .secao > p, .secao > div:not(.videos, .falas, .produtos, .faq-lado-a-lado) > :is(.selo, h2, p), .escura .centro > :is(.selo, h2, p), .bloco, .trio > .card, .videos > *, .falas > *, .simul, .produtos > .card, .outro, .contato, .perguntas, .com-foto, .manifesto .duas > :is(.foto, .foto-img), .chamada";
+const SURGEM = ".secao > .selo, .secao > h2, .secao > p, .secao > div:not(.videos, .falas, .produtos, .faq-lado-a-lado) > :is(.selo, h2, p), .escura .centro > :is(.selo, h2, p), .bloco, .trio > .card, .videos > *, .falas > *, .mural, .simul, .produtos > .card, .outro, .contato, .perguntas, .com-foto, .manifesto .duas > :is(.foto, .foto-img), .chamada";
 
 // Animações de rolagem da home. Sem JavaScript, tudo continua visível.
 export default function Efeitos() {

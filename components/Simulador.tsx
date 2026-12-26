@@ -13,7 +13,7 @@ const faixas = (t: Config["imovel"]) => ({
   atalhos: t.atalhos.split(",").map(Number).filter((n) => n > 0),
 });
 
-export default function Simulador({ dados }: { dados: Config }) {
+export default function Simulador({ dados, editar }: { dados: Config; editar?: boolean }) {
   const cfg = {
     taxaAdm: dados.taxaAdm / 100,
     reducao: Math.max(1, dados.parcelaReduzida) / 100,
@@ -44,7 +44,7 @@ export default function Simulador({ dados }: { dados: Config }) {
       <div className="simul-topo">
         <div>
           <span className="rotulo">Simulador</span>
-          <h3>{dados.titulo}</h3>
+          <h3 data-ed={editar ? "simulador.titulo" : undefined}>{dados.titulo}</h3>
         </div>
         <div className="abas">
           {(["imovel", "carro"] as const).map((t) => (

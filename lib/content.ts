@@ -82,7 +82,18 @@ export const conteudoPadrao = {
     titulo: "O que os clientes falam da CONQ.",
     texto: "Este espaço está reservado para depoimentos reais, com autorização de cada cliente.",
     videos: [{ nome: "", detalhe: "", link: "", capa: "" }],
-    textos: [{ texto: "", nome: "", detalhe: "" }],
+    // Nomes e falas fictícios, só para mostrar o desenho (o site marca cada um como "Exemplo").
+    textos: [
+      { texto: "Gostei de entender prazo, parcela e taxa antes de assinar. Nada ficou no ar.", nome: "Mariana Alves", detalhe: "atendimento on-line · mar/2026", estrelas: 5 },
+      { texto: "Explicaram a diferença entre sorteio e lance com calma, quantas vezes precisei.", nome: "Rafael Moreira", detalhe: "atendimento on-line · abr/2026", estrelas: 5 },
+      { texto: "O plano coube no meu orçamento. Começamos pela parcela que eu podia pagar.", nome: "Juliana Castro", detalhe: "atendimento on-line · mai/2026", estrelas: 5 },
+      { texto: "Assinei tudo pelo celular, sem sair de casa e sem complicação.", nome: "Bruno Teixeira", detalhe: "atendimento on-line · jun/2026", estrelas: 5 },
+      { texto: "Atendimento atencioso do começo ao fim. Senti segurança para decidir.", nome: "Camila Ferreira", detalhe: "atendimento on-line · jul/2026", estrelas: 5 },
+      { texto: "Foram transparentes sobre a contemplação: não prometeram data.", nome: "Diego Santana", detalhe: "atendimento on-line · ago/2026", estrelas: 5 },
+      { texto: "Cheguei pensando em financiar e entendi que dava para planejar de outro jeito.", nome: "Patrícia Nogueira", detalhe: "atendimento on-line · set/2026", estrelas: 5 },
+      { texto: "Depois da adesão continuaram respondendo minhas dúvidas sobre o grupo.", nome: "Lucas Barbosa", detalhe: "atendimento on-line · out/2026", estrelas: 5 },
+      { texto: "Conversa direta, sem pressa e sem enrolação. Indico para quem quer se planejar.", nome: "Fernanda Rocha", detalhe: "atendimento on-line · nov/2026", estrelas: 5 },
+    ],
   },
   objetivos: {
     selo: "Objetivos",
@@ -160,6 +171,9 @@ function ajustar(modelo: unknown, dado: unknown, chave: string): unknown {
 
 export function normalizar(dado: unknown): Conteudo {
   const c = ajustar(conteudoPadrao, dado, "") as Conteudo;
+  // Conteúdo salvo antes dos exemplos tem um único depoimento em branco. Lista vazia continua vazia.
+  const [primeiro, ...outros] = c.depoimentos.textos;
+  if (primeiro && !outros.length && !primeiro.texto && !primeiro.nome && !primeiro.detalhe) c.depoimentos = { ...c.depoimentos, textos: conteudoPadrao.depoimentos.textos };
   // Cada seção aparece exatamente uma vez, com um layout que existe.
   const vistas = new Set<string>();
   const secoes = [...c.secoes, ...conteudoPadrao.secoes].filter((s) => s.id in SECOES_SITE && !vistas.has(s.id) && vistas.add(s.id));
