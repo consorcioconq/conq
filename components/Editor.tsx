@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { autorizarEnvio, buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
+import { comprimir, tamanho } from "@/lib/comprimir";
 import { conteudoPadrao, SECOES_SITE, type Conteudo, type SecaoId } from "@/lib/content";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -12,25 +13,19 @@ type Mudar = (valor: any) => void;
 const vazio = (campos: Campo[]): any =>
   Object.fromEntries(campos.map((c) => [c.chave, c.tipo === "lista" ? [vazio(c.campos)] : c.tipo === "grupo" ? vazio(c.campos) : ""]));
 
-// Reduz a imagem no navegador (máx. 1600 px, WebP) antes de enviar.
 async function enviarImagem(arquivo: File) {
-  const bitmap = await createImageBitmap(arquivo);
-  const escala = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const tela = document.createElement("canvas");
-  tela.width = Math.round(bitmap.width * escala);
-  tela.height = Math.round(bitmap.height * escala);
-  tela.getContext("2d")!.drawImage(bitmap, 0, 0, tela.width, tela.height);
-  const blob = await new Promise<Blob>((ok, falha) => tela.toBlob((b) => (b ? ok(b) : falha(new Error("conversão"))), "image/webp", 0.86));
-  const permissao = await autorizarEnvio();
-  if (!permissao) throw new Error("sem autorização");
+  const blob = await comprimir(arquivo);
+  const permissao = await autorizarEnvio(blob.type);
+  if (!permissao) throw new Error("Não foi possível autorizar o envio.");
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-  const { error } = await sb.storage.from("midia").uploadToSignedUrl(permissao.caminho, permissao.token, blob, { contentType: "image/webp" });
-  if (error) throw error;
-  return permissao.url;
+  const { error } = await sb.storage.from("midia").uploadToSignedUrl(permissao.caminho, permissao.token, blob, { contentType: blob.type });
+  if (error) throw new Error("O envio falhou. Tente de novo.");
+  return { url: permissao.url, resumo: `${tamanho(arquivo.size)} → ${tamanho(blob.size)} (${blob.type.split("/")[1].toUpperCase()})` };
 }
 
 function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: Mudar }) {
   const [estado, setEstado] = useState("");
+  const [nota, setNota] = useState({ texto: "", erro: false });
   return (
     <div className="ed-campo">
       <span>{rotulo}</span>
@@ -38,17 +33,25 @@ function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar
         {valor ? <img src={valor} alt="" /> : <i>sem imagem</i>}
         <label className="ed-botao">
           {estado === "enviando" ? "Enviando..." : "Trocar"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={estado === "enviando"} onChange={async (e) => {
+          <input type="file" accept="image/*" hidden disabled={estado === "enviando"} onChange={async (e) => {
             const arquivo = e.target.files?.[0];
             e.target.value = "";
             if (!arquivo) return;
             setEstado("enviando");
-            try { mudar(await enviarImagem(arquivo)); setEstado(""); } catch { setEstado("erro"); }
+            setNota({ texto: "", erro: false });
+            try {
+              const { url, resumo } = await enviarImagem(arquivo);
+              mudar(url);
+              setNota({ texto: "Otimizada: " + resumo, erro: false });
+            } catch (falha) {
+              setNota({ texto: falha instanceof Error ? falha.message : "Não foi possível enviar essa imagem.", erro: true });
+            }
+            setEstado("");
           }} />
         </label>
         {valor && <button type="button" className="ed-botao" onClick={() => mudar("")}>Remover</button>}
       </div>
-      {estado === "erro" && <small className="erro">Não foi possível enviar essa imagem.</small>}
+      {nota.texto && <small className={nota.erro ? "erro" : "certo"} role="status">{nota.texto}</small>}
     </div>
   );
 }
@@ -60,6 +63,7 @@ function Campos({ campos, valor, mudar }: { campos: Campo[]; valor: any; mudar: 
     const set: Mudar = (novo) => mudar(c.chave ? { ...valor, [c.chave]: novo } : novo);
     if (c.tipo === "grupo") return <details key={c.chave} className="ed-grupo"><summary>{c.rotulo}</summary><Campos campos={c.campos} valor={v} mudar={set} /></details>;
     if (c.tipo === "lista") return <Lista key={c.chave} campo={c} itens={v} mudar={set} />;
+    if (c.tipo === "simnao") return <label key={c.chave} className="ed-campo ed-marcar"><input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} /> {c.rotulo}</label>;
     if (c.tipo === "imagem") return <Imagem key={c.chave} rotulo={c.rotulo} valor={v} mudar={set} />;
     return (
       <label key={c.chave} className="ed-campo">
@@ -167,6 +171,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
       <div className="ed-barra">
         <span role="status">{estado}</span>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
+        <button type="button" className="ed-botao" onClick={() => confirm("Restaurar o padrão do site? Textos, cores, ordem, layouts e imagens voltam ao original no rascunho. O site só muda quando você publicar.") && setC(structuredClone(conteudoPadrao))}>Restaurar padrão</button>
         <button type="button" className="btn peq" onClick={aoPublicar}>Publicar</button>
       </div>
       <div className="ed-corpo">
@@ -196,6 +201,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
           ))}
           <h2>Histórico</h2>
           <div className="ed-secao card">
+            {!versoes.length && <p>Nada publicado ainda.</p>}
             {versoes.map((v) => (
               <div key={v.id} className="ed-versao"><span>Publicado em {v.data}</span>
                 <button type="button" className="ed-botao" onClick={async () => {
@@ -205,7 +211,6 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
                 }}>Restaurar</button>
               </div>
             ))}
-            <button type="button" className="ed-botao" onClick={() => confirm("Voltar o rascunho ao conteúdo original do site?") && setC(structuredClone(conteudoPadrao))}>Voltar ao conteúdo original</button>
           </div>
         </div>
         <div className="ed-previa" ref={moldura}>

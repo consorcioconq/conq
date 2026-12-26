@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import type { Conteudo, SecaoId } from "@/lib/content";
 import Faq from "./Faq";
+import Icone from "./Icone";
 import Nav from "./Nav";
 import Simulador from "./Simulador";
 import Tema from "./Tema";
@@ -12,6 +13,8 @@ const Foto = ({ src, alt = "", className = "" }: { src: string; alt?: string; cl
   src ? <img src={src} alt={alt} loading="lazy" className="foto-img" /> : (
     <div className={`foto ${className}`} role="img" aria-label="Espaço reservado para foto"><img src="/brand/conq-simbolo-white.svg" alt="" /></div>
   );
+// Uma marcação por palavra, para acenderem na rolagem.
+const palavras = (texto: string) => texto.split(/(\s+)/).map((t, i) => (t.trim() ? <span className="palavra" key={i}>{t}</span> : t));
 const lista = (texto: string) => texto.split(",").map((t) => t.trim()).filter(Boolean);
 const Checks = ({ itens }: { itens: string }) => <ul className="checks">{lista(itens).map((i) => <li key={i}>{i}</li>)}</ul>;
 
@@ -47,7 +50,7 @@ export default function Site({ c }: { c: Conteudo }) {
     consorcio: (l) => (
       <section className={`manifesto manifesto-${l}`} id="consorcio" data-secao="consorcio">
         <div className="wrap duas">
-          <div>{c.manifesto.linhas.map((x, i) => <p key={i}>{x.antes}<em>{x.forte}</em>{x.depois}</p>)}</div>
+          <div>{c.manifesto.linhas.map((x, i) => <p key={i}>{palavras(x.antes)}<em>{palavras(x.forte)}</em>{palavras(x.depois)}</p>)}</div>
           {l !== "so-texto" && <Foto src={c.manifesto.imagem} className="alta" />}
         </div>
       </section>
@@ -77,18 +80,33 @@ export default function Site({ c }: { c: Conteudo }) {
           <p>{c.consultiva.texto}</p>
           <div className="trio">
             <article className="card tinta">
+              <span className="pilula"><Icone nome="analisar" />{c.consultiva.analisePilula}</span>
               <h3>{c.consultiva.analiseTitulo}</h3>
               <p>{c.consultiva.analiseTexto}</p>
-              <div className="tags">{lista(c.consultiva.etiquetas).map((t) => <span key={t}>{t}</span>)}</div>
+              <div className="tags nuvem">{lista(c.consultiva.etiquetas).map((t) => <span key={t}><Icone nome="check" />{t}</span>)}</div>
             </article>
             <article className="card">
+              <span className="pilula"><Icone nome="conversar" />{c.consultiva.conversaPilula}</span>
               <h3>{c.consultiva.conversaTitulo}</h3>
+              <p>{c.consultiva.conversaTexto}</p>
               <p className="balao eu">{c.consultiva.pergunta}</p>
               <p className="balao">{c.consultiva.resposta}</p>
               <Link href="/diagnostico" className="btn peq">{c.consultiva.conversaBotao}</Link>
             </article>
             <article className="card">
+              <span className="pilula"><Icone nome="proteger" />{c.consultiva.documentosPilula}</span>
               <h3>{c.consultiva.documentosTitulo}</h3>
+              <p>{c.consultiva.documentosTexto}</p>
+              <div className="contrato" aria-hidden="true">
+                <div className="folha">
+                  <div className="folha-topo"><i><Icone nome="proteger" /></i><span>{c.consultiva.contratoNome}<small>{c.consultiva.contratoDetalhe}</small></span></div>
+                  <div className="folha-linhas"><span /><span /><span /><span /><span /></div>
+                  <svg className="risco" viewBox="0 0 120 40" preserveAspectRatio="xMinYMid meet" fill="none">
+                    <path pathLength={1} d="M3 31C10 9 19 7 23 21c4 13 10 12 14-1 4-12 10-10 12 4 2 11 8 8 14-2 6-11 15-9 19 4 4 12 15 5 34-15" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                  </svg>
+                </div>
+                {c.consultiva.contratoSelo && <b className="carimbo"><Icone nome="check" />{c.consultiva.contratoSelo}</b>}
+              </div>
               <Checks itens={c.consultiva.documentos} />
             </article>
           </div>
@@ -129,9 +147,9 @@ export default function Site({ c }: { c: Conteudo }) {
             <article className="card" key={i}>
               <h3>{p.nome}</h3>
               <p>{p.texto}</p>
-              <Foto src={p.imagem} className="faixa" />
+              <div className="zoom"><Foto src={p.imagem} className="faixa" /></div>
               <Checks itens={p.itens} />
-              <Link href="/diagnostico" className="link">Falar sobre {p.nome.toLowerCase()} →</Link>
+              <Link href="/diagnostico" className="link">Falar sobre {p.nome.toLowerCase()} <span>→</span></Link>
             </article>
           ))}
         </div>
@@ -143,7 +161,7 @@ export default function Site({ c }: { c: Conteudo }) {
           <h2>{o.tituloAntes}<mark>{o.tituloDestaque}</mark>{o.tituloDepois}</h2>
           <p>{o.texto}</p>
           {l === "produtos-primeiro" ? <>{produtos}{simulador}</> : <>{simulador}{produtos}</>}
-          <div className="outro card"><p><b>{o.outroTitulo}</b> {o.outroTexto}</p><Link href="/diagnostico" className="link">{c.menu.botao} →</Link></div>
+          <div className="outro card"><p><b>{o.outroTitulo}</b> {o.outroTexto}</p><Link href="/diagnostico" className="link">{c.menu.botao} <span>→</span></Link></div>
         </section>
       );
     },

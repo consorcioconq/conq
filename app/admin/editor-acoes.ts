@@ -28,9 +28,11 @@ export async function buscarVersao(id: number) {
 }
 
 // Autorização de envio de uma única imagem; o arquivo vai direto do navegador para o Storage.
-export async function autorizarEnvio() {
+export async function autorizarEnvio(tipo: string) {
   await exigirAdmin();
-  const { data, error } = await banco().storage.from("midia").createSignedUploadUrl(`${crypto.randomUUID()}.webp`);
+  const extensao = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[tipo];
+  if (!extensao) return null;
+  const { data, error } = await banco().storage.from("midia").createSignedUploadUrl(`${crypto.randomUUID()}.${extensao}`);
   if (error) return null;
   return { caminho: data.path, token: data.token, url: banco().storage.from("midia").getPublicUrl(data.path).data.publicUrl };
 }

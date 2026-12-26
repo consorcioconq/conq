@@ -16,7 +16,10 @@ export const viewport: Viewport = { themeColor: "#c00008" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={rubik.variable}>
+    <html lang="pt-BR" className={rubik.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "if(window.top!==window)document.documentElement.classList.add('em-quadro')" }} />
+      </head>
       <body>{children}<Origem /><Rastreador /></body>
     </html>
   );

@@ -14,7 +14,7 @@ export default function Faq({ grupos }: { grupos: Conteudo["faq"]["grupos"] }) {
         </div>
       )}
       <div className="perguntas">
-        {grupo.perguntas.map((p, i) => <details key={aba + "-" + i} className="card"><summary>{p.pergunta}</summary><p>{p.resposta}</p></details>)}
+        {grupo.perguntas.map((p, i) => <details key={aba + "-" + i} name="faq" className="card"><summary>{p.pergunta}</summary><p>{p.resposta}</p></details>)}
       </div>
     </div>
   );

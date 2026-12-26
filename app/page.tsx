@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Abertura from "@/components/Abertura";
+import Efeitos from "@/components/Efeitos";
 import Site from "@/components/Site";
 import { publicado } from "@/lib/conteudo-servidor";
 
@@ -11,5 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  return <Site c={await publicado()} />;
+  const c = await publicado();
+  return (
+    <>
+      {c.site.abertura && <Abertura />}
+      <Site c={c} />
+      <Efeitos />
+    </>
+  );
 }
