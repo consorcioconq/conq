@@ -1,0 +1,82 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { simulador as cfg } from "@/lib/content";
+
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+export default function Simulador() {
+  const [tipo, setTipo] = useState<"imovel" | "carro">("imovel");
+  const [modo, setModo] = useState<"bem" | "parcela">("bem");
+  const c = cfg[tipo];
+  const [valor, setValor] = useState(c.bem[3]);
+  const [prazo, setPrazo] = useState(c.prazo[2]);
+  const faixa = modo === "bem" ? c.bem : c.parcela;
+
+  function trocar(t: "imovel" | "carro", m: "bem" | "parcela") {
+    setTipo(t);
+    setModo(m);
+    setValor((m === "bem" ? cfg[t].bem : cfg[t].parcela)[3]);
+    if (t !== tipo) setPrazo(cfg[t].prazo[2]);
+  }
+
+  // Parcela reduzida = fração da parcela cheia até a contemplação.
+  const carta = modo === "bem" ? valor : (valor / cfg.reducao) * prazo / (1 + cfg.taxaAdm);
+  const cheia = (carta * (1 + cfg.taxaAdm)) / prazo;
+  const reduzida = cheia * cfg.reducao;
+
+  return (
+    <div className="simul card" id="simulador" data-track="simulador">
+      <div className="simul-topo">
+        <div>
+          <span className="rotulo">Simulador</span>
+          <h3>Faça a conta da sua conquista.</h3>
+        </div>
+        <div className="abas">
+          {(["imovel", "carro"] as const).map((t) => (
+            <button key={t} className={t === tipo ? "on" : ""} aria-pressed={t === tipo} onClick={() => trocar(t, modo)}>
+              {t === "imovel" ? "Imóvel" : "Carro"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="modos">
+        <button className={modo === "bem" ? "on" : ""} aria-pressed={modo === "bem"} onClick={() => trocar(tipo, "bem")}>
+          <b>Sei quanto custa {c.rotulo}</b><small>quero ver a parcela</small>
+        </button>
+        <button className={modo === "parcela" ? "on" : ""} aria-pressed={modo === "parcela"} onClick={() => trocar(tipo, "parcela")}>
+          <b>Sei quanto posso pagar</b><small>quero ver a carta</small>
+        </button>
+      </div>
+      <div className="simul-corpo">
+        <div>
+          <label htmlFor="valor">{modo === "bem" ? `Quanto custa ${c.rotulo} que você quer?` : "Qual parcela cabe no seu mês?"}</label>
+          <output className="campo">{brl(valor)}</output>
+          <input id="valor" type="range" min={faixa[0]} max={faixa[1]} step={faixa[2]} value={valor} onChange={(e) => setValor(+e.target.value)} />
+          <div className="limites"><span>{brl(faixa[0])}</span><span>{brl(faixa[1])}</span></div>
+          <label htmlFor="prazo">Em quantos meses você quer pagar?</label>
+          <output className="campo">{prazo} meses</output>
+          <input id="prazo" type="range" min={c.prazo[0]} max={c.prazo[1]} value={prazo} onChange={(e) => setPrazo(+e.target.value)} />
+          <div className="limites"><span>{c.prazo[0]} meses</span><span>{c.prazo[1]} meses</span></div>
+          <div className="atalhos">
+            {c.atalhos.map((m) => (
+              <button key={m} className={m === prazo ? "on" : ""} onClick={() => setPrazo(m)}>{m}x</button>
+            ))}
+          </div>
+        </div>
+        <aside className="resultado" aria-live="polite">
+          <small>{modo === "bem" ? "Parcela reduzida, até a contemplação" : "Carta de crédito estimada"}</small>
+          <strong>{brl(modo === "bem" ? reduzida : carta)}</strong>
+          <dl>
+            <div><dt>Carta de crédito</dt><dd>{brl(carta)}</dd></div>
+            <div><dt>Prazo</dt><dd>{prazo} meses</dd></div>
+            <div><dt>Parcela pós-contemplação</dt><dd>{brl(cheia)}</dd></div>
+            <div><dt>Taxa de administração</dt><dd>{Math.round(cfg.taxaAdm * 100)}%</dd></div>
+          </dl>
+          <p>Estimativa. O valor final vem na proposta do consultor.</p>
+          <Link className="btn" href="/diagnostico">Falar com um consultor</Link>
+        </aside>
+      </div>
+    </div>
+  );
+}

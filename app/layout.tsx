@@ -1,0 +1,21 @@
+import type { Metadata, Viewport } from "next";
+import { Rubik } from "next/font/google";
+import { site } from "@/lib/content";
+import "./globals.css";
+
+const rubik = Rubik({ subsets: ["latin"], variable: "--font" });
+
+export const metadata: Metadata = {
+  title: "CONQ · Corretora de consórcio",
+  description: site.descricao,
+  icons: { icon: "/favicon.svg" },
+};
+export const viewport: Viewport = { themeColor: "#c00008" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" className={rubik.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}
