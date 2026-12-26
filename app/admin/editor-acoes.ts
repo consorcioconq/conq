@@ -27,12 +27,15 @@ export async function buscarVersao(id: number) {
   return data ? normalizar(data.dados) : null;
 }
 
-// Autorização de envio de uma única imagem; o arquivo vai direto do navegador para o Storage.
+// Autorização de envio de um único arquivo, que vai direto do navegador para o Storage.
+const TIPOS: Record<string, [string, string]> = { "image/webp": ["midia", "webp"], "image/jpeg": ["midia", "jpg"], "image/png": ["midia", "png"], "video/mp4": ["videos", "mp4"], "video/webm": ["videos", "webm"] };
+
 export async function autorizarEnvio(tipo: string) {
   await exigirAdmin();
-  const extensao = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[tipo];
-  if (!extensao) return null;
-  const { data, error } = await banco().storage.from("midia").createSignedUploadUrl(`${crypto.randomUUID()}.${extensao}`);
+  if (!Object.hasOwn(TIPOS, tipo)) return null;
+  const [balde, extensao] = TIPOS[tipo];
+  const arquivos = banco().storage.from(balde);
+  const { data, error } = await arquivos.createSignedUploadUrl(`${crypto.randomUUID()}.${extensao}`);
   if (error) return null;
-  return { caminho: data.path, token: data.token, url: banco().storage.from("midia").getPublicUrl(data.path).data.publicUrl };
+  return { balde, caminho: data.path, token: data.token, url: arquivos.getPublicUrl(data.path).data.publicUrl };
 }

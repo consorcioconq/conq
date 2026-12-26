@@ -13,6 +13,8 @@ export const conteudoPadrao = {
     abertura: true,
     slogan: "Planejamento hoje, conquistas para sempre.",
     instagram: "@conq (a definir)",
+    whatsapp: "",
+    whatsappMensagem: "Olá! Vim pelo site e quero saber mais sobre consórcio.",
     avisoLegal: "A CONQ é corretora de consórcio, não administradora. Contemplação por sorteio ou lance, sem data garantida.",
   },
   secoes: [

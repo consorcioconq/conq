@@ -106,9 +106,15 @@ mark { background: var(--red); color: #fff; border-radius: 99px; padding: 0 .3em
 .modos button.on { background: #fff; border-color: var(--red); }
 .modos small { color: var(--muted); }
 .simul-corpo { display: grid; grid-template-columns: 1fr 330px; gap: 32px; align-items: start; }
-.simul label { display: block; font-size: .9rem; font-weight: 600; margin: 14px 0 10px; }
-.campo { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; font-size: 1.3rem; font-weight: 700; }
-.simul input[type=range] { width: 100%; accent-color: var(--red); margin-top: 14px; }
+.simul label { display: block; font-size: .9rem; font-weight: 600; margin: 24px 0 10px; }
+.campo { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; font-size: 1.3rem; font-weight: 700; background: color-mix(in srgb, var(--bg) 35%, #fff); }
+.campo i { font-style: normal; font-size: .95rem; color: var(--muted); }
+.campo .fim { margin-left: auto; }
+.simul input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; border-radius: 99px; margin: 20px 0 14px; cursor: pointer;
+  background: linear-gradient(90deg, var(--red) var(--p, 0%), color-mix(in srgb, var(--ink) 9%, #fff) var(--p, 0%)); }
+.simul input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 6px solid var(--red); box-shadow: 0 4px 12px color-mix(in srgb, var(--red) 40%, transparent); transition: transform .2s; }
+.simul input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 6px solid var(--red); box-shadow: 0 4px 12px color-mix(in srgb, var(--red) 40%, transparent); }
+.simul input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
 .limites { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
 .atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .atalhos button { border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; font-size: .82rem; }
@@ -419,3 +425,34 @@ button.btn { color: #fff; }
 .surge.visto[data-entrada] { translate: none; scale: 1; transition: opacity .7s ease, translate .9s cubic-bezier(.22, 1, .36, 1), scale .9s cubic-bezier(.22, 1, .36, 1); }
 .editando [data-sel] { outline: 2px solid #1668e3 !important; outline-offset: 3px; }
 .editando [data-est]:hover:not(:has([data-est]:hover)):not([data-ed]):not([data-sel]) { outline: 1px dashed #1668e3; outline-offset: 2px; }
+
+/* Botão do WhatsApp: fica abaixo do aviso de cookies. */
+.whats { position: fixed; z-index: 15; right: 20px; bottom: 20px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #1faa53; color: #fff; box-shadow: 0 12px 28px rgb(0 0 0 / .22); transition: transform .25s; }
+.whats svg { width: 32px; height: 32px; }
+.whats:hover { transform: scale(1.08); }
+
+/* Simulador: ícones, seletor, painel do resultado */
+.com-icone { display: flex; align-items: center; gap: 7px; }
+.simul .abas { background: color-mix(in srgb, var(--bg) 70%, #fff); border-color: transparent; }
+.simul .abas button { display: inline-flex; align-items: center; gap: 8px; }
+.simul .abas button.on { background: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 10%, transparent); }
+.simul .modos button { display: flex; align-items: center; gap: 12px; }
+.simul .modos button > svg { flex: none; width: 19px; height: 19px; color: var(--muted); }
+.simul .modos button > span { display: grid; }
+.simul .modos button.on { box-shadow: 0 8px 22px color-mix(in srgb, var(--red) 14%, transparent); }
+.simul .modos button.on > svg { color: var(--red); }
+.resultado { position: relative; overflow: hidden; background: linear-gradient(165deg, #fff 0%, var(--bg) 45%, color-mix(in srgb, var(--red) 11%, var(--bg)) 100%); }
+/* Faixa de luz que atravessa o painel de tempos em tempos. */
+.resultado::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .65) 50%, transparent 60%); translate: -100% 0; animation: brilho 6s ease-in-out infinite; }
+@keyframes brilho { 0% { translate: -100% 0; } 35%, 100% { translate: 100% 0; } }
+.explica { display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgb(255 255 255 / .75); }
+.explica svg { flex: none; margin-top: 3px; color: var(--red); }
+.resultado .explica p { font-size: .8rem; }
+.explica b { color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .resultado::after { display: none; } }
+
+/* Vídeo tocando sobre a página */
+.player { margin: auto; padding: 0; border: 0; border-radius: 20px; background: #000; width: min(960px, 94vw); height: min(80vh, 640px); overflow: hidden; }
+.player::backdrop { background: rgb(20 0 0 / .8); }
+.player video, .player iframe { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; }
+.player button { position: absolute; top: 10px; right: 10px; z-index: 1; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / .92); color: #111; cursor: pointer; }

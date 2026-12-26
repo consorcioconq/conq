@@ -3,7 +3,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Conteudo } from "@/lib/content";
 import { marcas, type Estilos } from "@/lib/estilos";
+import Icone from "./Icone";
 
+// Quanto da barra deslizante já foi percorrido, para o CSS pintar.
+const preenchido = (v: number, min: number, max: number) => ({ "--p": `${max > min ? Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)) : 0}%` }) as React.CSSProperties;
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 type Config = Conteudo["simulador"];
@@ -45,34 +48,34 @@ export default function Simulador({ dados, editar, estilos }: { dados: Config; e
     <div className="simul card" id="simulador" data-track="simulador" {...est("cartao:simulador")}>
       <div className="simul-topo">
         <div>
-          <span className="rotulo">Simulador</span>
+          <span className="rotulo com-icone"><Icone nome="analisar" />Simulador</span>
           <h3 {...ed("simulador.titulo")}>{dados.titulo}</h3>
         </div>
         <div className="abas">
           {(["imovel", "carro"] as const).map((t) => (
             <button key={t} className={t === tipo ? "on" : ""} aria-pressed={t === tipo} onClick={() => trocar(t, modo)}>
-              {t === "imovel" ? "Imóvel" : "Carro"}
+              <Icone nome={t === "imovel" ? "casa" : "carro"} />{t === "imovel" ? "Imóvel" : "Carro"}
             </button>
           ))}
         </div>
       </div>
       <div className="modos">
         <button className={modo === "bem" ? "on" : ""} aria-pressed={modo === "bem"} onClick={() => trocar(tipo, "bem")}>
-          <b>Sei quanto custa {c.rotulo}</b><small>quero ver a parcela</small>
+          <Icone nome="alvo" /><span><b>Sei quanto custa {c.rotulo}</b><small>quero ver a parcela</small></span>
         </button>
         <button className={modo === "parcela" ? "on" : ""} aria-pressed={modo === "parcela"} onClick={() => trocar(tipo, "parcela")}>
-          <b>Sei quanto posso pagar</b><small>quero ver a carta</small>
+          <Icone nome="carteira" /><span><b>Sei quanto posso pagar</b><small>quero ver a carta</small></span>
         </button>
       </div>
       <div className="simul-corpo">
         <div>
           <label htmlFor="valor">{modo === "bem" ? `Quanto custa ${c.rotulo} que você quer?` : "Qual parcela cabe no seu mês?"}</label>
-          <output className="campo">{brl(valor)}</output>
-          <input id="valor" type="range" min={faixa[0]} max={faixa[1]} step={faixa[2]} value={valor} onChange={(e) => setValor(+e.target.value)} />
+          <output className="campo"><i>R$</i>{valor.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}</output>
+          <input id="valor" type="range" min={faixa[0]} max={faixa[1]} step={faixa[2]} value={valor} style={preenchido(valor, faixa[0], faixa[1])} onChange={(e) => setValor(+e.target.value)} />
           <div className="limites"><span>{brl(faixa[0])}</span><span>{brl(faixa[1])}</span></div>
           <label htmlFor="prazo">Em quantos meses você quer pagar?</label>
-          <output className="campo">{prazo} meses</output>
-          <input id="prazo" type="range" min={c.prazo[0]} max={c.prazo[1]} value={prazo} onChange={(e) => setPrazo(+e.target.value)} />
+          <output className="campo">{prazo}<i className="fim">meses</i></output>
+          <input id="prazo" type="range" min={c.prazo[0]} max={c.prazo[1]} value={prazo} style={preenchido(prazo, c.prazo[0], c.prazo[1])} onChange={(e) => setPrazo(+e.target.value)} />
           <div className="limites"><span>{c.prazo[0]} meses</span><span>{c.prazo[1]} meses</span></div>
           <div className="atalhos">
             {c.atalhos.map((m) => (
@@ -89,7 +92,13 @@ export default function Simulador({ dados, editar, estilos }: { dados: Config; e
             <div><dt>Parcela pós-contemplação</dt><dd>{brl(cheia)}</dd></div>
             <div><dt>Taxa de administração</dt><dd>{Math.round(cfg.taxaAdm * 100)}%</dd></div>
           </dl>
-          <p>Estimativa. O valor final vem na proposta do consultor.</p>
+          {cfg.reducao < 1 && (
+            <div className="explica">
+              <Icone nome="queda" />
+              <p>Você começa pagando <b>{Math.round(cfg.reducao * 100)}% da parcela</b> e segue assim até a contemplação. Com o crédito liberado, ela passa para <b>{brl(cheia)}</b> até o fim do plano.</p>
+            </div>
+          )}
+          <p>Uma estimativa para você se planejar, com a taxa de administração dividida pelo prazo. O valor final vem na proposta do consultor.</p>
           <Link className="btn" href="/diagnostico" {...est("botao:simulador")}>Falar com um consultor</Link>
         </aside>
       </div>

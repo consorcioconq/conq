@@ -5,8 +5,10 @@ import Mural from "./Mural";
 import Faq from "./Faq";
 import Icone from "./Icone";
 import Nav from "./Nav";
+import Player from "./Player";
 import Simulador from "./Simulador";
 import Tema from "./Tema";
+import WhatsApp, { linkWhatsApp } from "./WhatsApp";
 import { gerarCSS, marcas } from "@/lib/estilos";
 
 const Selo = ({ children }: { children: React.ReactNode }) => <span className="selo">{children}</span>;
@@ -35,6 +37,7 @@ export default function Site({ c, editar = false }: { c: Conteudo; editar?: bool
     return s.visivel && chave && c.menu[chave] ? [[c.menu[chave], `#${s.id}`, `menu.${chave}`]] : [];
   });
   const temSimulador = visivel("objetivos");
+  const zap = linkWhatsApp(c.site.whatsapp, c.site.whatsappMensagem);
   const videos = c.depoimentos.videos.filter((v) => v.nome || v.link || v.capa);
   const falas = c.depoimentos.textos.filter((t) => t.texto);
 
@@ -126,7 +129,8 @@ export default function Site({ c, editar = false }: { c: Conteudo; editar?: bool
     depoimentos: (l) => {
       // Índice real no conteúdo, pois itens vazios não aparecem.
       const posicao = <X,>(itens: X[], item: X) => itens.indexOf(item);
-      const grade = (
+      // Sem vídeo cadastrado, os espaços reservados só aparecem na prévia.
+      const grade = (videos.length > 0 || editar) && (
         <div className="videos">
           {videos.length
             ? videos.map((v, i) => {
@@ -222,8 +226,10 @@ export default function Site({ c, editar = false }: { c: Conteudo; editar?: bool
           <small {...ed("site.avisoLegal")}>{c.site.avisoLegal}</small>
         </div>
         <div><b>Índice</b>{menu.slice(0, 4).map(([t, h, caminho]) => <a key={h} href={h}>{T(caminho, t)}</a>)}</div>
-        <div><b>CONQ</b>{visivel("a-conq") && <a href="#a-conq">{c.menu.sobre}</a>}{visivel("faq") && <a href="#faq">Perguntas frequentes</a>}<Link href="/diagnostico">{c.menu.botao}</Link><Link href="/privacidade">Privacidade</Link></div>
+        <div><b>CONQ</b>{visivel("a-conq") && <a href="#a-conq">{c.menu.sobre}</a>}{visivel("faq") && <a href="#faq">Perguntas frequentes</a>}<Link href="/diagnostico">{c.menu.botao}</Link>{zap && <a href={zap} target="_blank" rel="noopener">WhatsApp</a>}<Link href="/privacidade">Privacidade</Link></div>
       </footer>
+      {!editar && <Player />}
+      <WhatsApp numero={c.site.whatsapp} mensagem={c.site.whatsappMensagem} marca={est("botao:whatsapp")} />
     </>
   );
 }

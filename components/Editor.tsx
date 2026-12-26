@@ -3,12 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
 import { enviarImagem } from "@/lib/enviar-imagem";
+import { enviarVideo } from "@/lib/enviar-video";
 import { gerarCSS, temaCSS } from "@/lib/estilos";
 import MenuEstilo from "./MenuEstilo";
+import { linkWhatsApp } from "./WhatsApp";
 import { conteudoPadrao, SECOES_SITE, type Conteudo, type SecaoId } from "@/lib/content";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Mudar = (valor: any) => void;
+// O valor novo pode ser uma função do atual, para envios demorados não apagarem o que mudou no meio.
+const aplicar = (novo: any, antes: any) => (typeof novo === "function" ? novo(antes) : novo);
 
 // Item novo de uma lista: mesmo formato do primeiro, com os textos em branco.
 const vazio = (campos: Campo[]): any =>
@@ -62,15 +66,51 @@ function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar
   );
 }
 
+// Link colado ou arquivo enviado. A capa gerada só entra se ainda não houver uma.
+function Video({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: (link: string, capa?: string) => void }) {
+  const [enviando, setEnviando] = useState(false);
+  const [nota, setNota] = useState({ texto: "", erro: false });
+  return (
+    <div className="ed-campo">
+      <span>{rotulo}</span>
+      <input value={valor} placeholder="https://" onChange={(e) => mudar(e.target.value)} />
+      <div className="ed-imagem">
+        <label className="ed-botao">
+          {enviando ? "Enviando, aguarde..." : "Enviar vídeo"}
+          <input type="file" accept="video/mp4,video/webm" hidden disabled={enviando} onChange={async (e) => {
+            const arquivo = e.target.files?.[0];
+            e.target.value = "";
+            if (!arquivo) return;
+            setEnviando(true);
+            setNota({ texto: "", erro: false });
+            try {
+              const { url, capa, resumo } = await enviarVideo(arquivo);
+              mudar(url, capa);
+              setNota({ texto: `Vídeo enviado (${resumo})`, erro: false });
+            } catch (falha) {
+              setNota({ texto: falha instanceof Error ? falha.message : "Não foi possível enviar esse vídeo.", erro: true });
+            }
+            setEnviando(false);
+          }} />
+        </label>
+        {valor && <button type="button" className="ed-botao" onClick={() => mudar("")}>Remover</button>}
+      </div>
+      {nota.texto && <small className={nota.erro ? "erro" : "certo"} role="status">{nota.texto}</small>}
+    </div>
+  );
+}
+
 function Campos({ campos, valor, mudar, base }: { campos: Campo[]; valor: any; mudar: Mudar; base: string }) {
   return <>{campos.map((c) => {
     // Chave vazia: a lista é o próprio valor.
     const v = c.chave ? valor[c.chave] : valor;
-    const set: Mudar = (novo) => mudar(c.chave ? { ...valor, [c.chave]: novo } : novo);
+    const set: Mudar = (novo) => mudar(c.chave ? (antes: any) => ({ ...antes, [c.chave]: aplicar(novo, antes[c.chave]) }) : novo);
     const end = c.chave ? `${base}.${c.chave}` : base;
     if (c.tipo === "grupo") return <details key={c.chave} className="ed-grupo" data-campo={end}><summary>{c.rotulo}</summary><Campos campos={c.campos} valor={v} mudar={set} base={end} /></details>;
     if (c.tipo === "lista") return <Lista key={c.chave} campo={c} itens={v} mudar={set} base={end} />;
     if (c.tipo === "simnao") return <label key={c.chave} data-campo={end} className="ed-campo ed-marcar"><input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} /> {c.rotulo}</label>;
+    // O envio demora: grava sobre o item como estiver quando terminar.
+    if (c.tipo === "video") return <div key={c.chave} data-campo={end}><Video rotulo={c.rotulo} valor={v} mudar={(link, capa) => mudar((antes: any) => ({ ...antes, [c.chave]: link, capa: antes.capa || capa || "" }))} /></div>;
     if (c.tipo === "imagem") return <div key={c.chave} data-campo={end}><Imagem rotulo={c.rotulo} valor={v} mudar={set} /></div>;
     return (
       <label key={c.chave} data-campo={end} className="ed-campo">
@@ -101,7 +141,7 @@ function Lista({ campo, itens, mudar, base }: { campo: Extract<Campo, { tipo: "l
             <button type="button" className="ed-botao" disabled={i === itens.length - 1} onClick={() => mover(i, 1)}>↓ Descer</button>
             {!campo.fixo && itens.length > 1 && <button type="button" className="ed-botao" onClick={() => confirm("Excluir este item?") && mudar(itens.filter((_, n) => n !== i))}>Excluir</button>}
           </div>
-          <Campos campos={campo.campos} valor={item} base={`${base}.${i}`} mudar={(novo) => mudar(itens.map((x, n) => (n === i ? novo : x)))} />
+          <Campos campos={campo.campos} valor={item} base={`${base}.${i}`} mudar={(novo) => mudar((atuais: any[]) => atuais.map((x, n) => (n === i ? aplicar(novo, x) : x)))} />
         </details>
       ))}
       {!campo.fixo && <button type="button" className="ed-botao" onClick={() => mudar([...itens, vazio(campo.campos)])}>+ Adicionar {campo.item.toLowerCase()}</button>}
@@ -144,7 +184,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     form.querySelectorAll(".marcado").forEach((el) => el.classList.remove("marcado"));
     if (!sel || sel.chave === "pagina") return;
     const [tipo, rota = ""] = sel.chave.split(":");
-    let partes = (sel.caminho || sel.imagem || rota).split("#")[0].split(".");
+    let partes = (sel.chave === "botao:whatsapp" ? "site.whatsapp" : sel.caminho || sel.imagem || rota).split("#")[0].split(".");
     let alvo: HTMLElement | null = null;
     if (tipo === "secao" && !sel.caminho) alvo = form.querySelector(`[data-painel="${rota === "rodape" ? "geral" : rota}"]`);
     for (; !alvo && partes.length > 1; partes = partes.slice(0, -1)) alvo = form.querySelector(`[data-campo="${partes.join(".")}"]`);
@@ -155,6 +195,15 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     alvo.closest(".ed-secao")?.classList.add("marcado");
     form.scrollTo({ top: form.scrollTop + alvo.getBoundingClientRect().top - form.getBoundingClientRect().top - 90, behavior: "smooth" });
   }, [sel?.chave, sel?.caminho, sel?.imagem]);
+
+  // Leva direto ao campo do número.
+  const abrirWhatsApp = () => {
+    const painel = formulario.current?.querySelector<HTMLDetailsElement>('[data-painel="whatsapp"]');
+    if (!painel) return;
+    painel.open = true;
+    painel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    painel.querySelector("input")?.focus({ preventScroll: true });
+  };
 
   const semRecarregar = (mudanca: (c: Conteudo) => Conteudo) => setC((antes) => {
     const novo = mudanca(antes);
@@ -256,7 +305,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     setC({ ...c, secoes });
   };
   const painel = (p: (typeof PAINEIS)[number]) => (
-    <Campos campos={p.campos} base={p.chave} valor={(c as any)[p.chave]} mudar={(v) => setC((atual) => ({ ...atual, [p.chave]: v }))} />
+    <Campos campos={p.campos} base={p.chave} valor={(c as any)[p.chave]} mudar={(v) => setC((atual) => ({ ...atual, [p.chave]: aplicar(v, (atual as any)[p.chave]) }))} />
   );
   const idsSecoes = new Set<string>(c.secoes.map((s) => s.id));
 
@@ -265,6 +314,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
       <div className="ed-barra">
         <span role="status">{estado} · Na prévia, clique em qualquer item para editar.</span>
         <button type="button" className="ed-botao" onClick={() => enviar({ tipo: "conq:selecionar", chave: "pagina" })}>Estilo da página</button>
+        <button type="button" className="ed-botao" onClick={abrirWhatsApp}>WhatsApp</button>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
         <button type="button" className="ed-botao" onClick={() => confirm("Restaurar o padrão do site? Textos, cores, ordem, layouts e imagens voltam ao original no rascunho. O site só muda quando você publicar.") && setC(structuredClone(conteudoPadrao))}>Restaurar padrão</button>
         <button type="button" className="btn peq" onClick={aoPublicar}>Publicar</button>
@@ -292,7 +342,14 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
           })}
           <h2>Ajustes gerais</h2>
           {PAINEIS.filter((p) => !idsSecoes.has(p.id)).map((p) => (
-            <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>{painel(p)}</details>
+            <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>
+              {p.id === "whatsapp" && (
+                <p className="ed-dica" role="status">
+                  {linkWhatsApp(c.site.whatsapp, "") ? "Botão ativo no site. Depois de mudar, clique em Publicar." : "Digite o número com DDD para o botão aparecer no site. Depois, clique em Publicar."}
+                </p>
+              )}
+              {painel(p)}
+            </details>
           ))}
           <h2>Histórico</h2>
           <div className="ed-secao card">
