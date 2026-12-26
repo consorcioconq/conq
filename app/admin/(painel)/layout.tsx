@@ -11,6 +11,7 @@ export default async function Painel({ children }: { children: React.ReactNode }
         <Link href="/admin">Métricas</Link>
         <Link href="/admin/leads">Leads</Link>
         <Link href="/admin/mapa">Mapa de calor</Link>
+        <Link href="/admin/editor">Editor do site</Link>
         <a href="/" target="_blank" rel="noopener">Ver site</a>
         <form action={sair}><button>Sair</button></form>
       </header>

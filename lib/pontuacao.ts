@@ -1,5 +1,5 @@
 import "server-only";
-import { simulador } from "./content";
+import type { Conteudo } from "./content";
 import type { Respostas } from "./perguntas";
 
 // PROVISÓRIO: confirmar pontos, corte e regras com o cliente.
@@ -14,7 +14,7 @@ const PARCELA: Record<string, number> = { c1: 600, c2: 1150, c3: 1750, c4: 2500,
 // Parcela máxima que a renda sustenta.
 const TETO: Record<string, number> = { r1: 900, r2: 1200, r3: 1800, r4: 2550, r5: 3750, r6: 6000, r7: Infinity };
 
-export function pontuar(r: Respostas, maiorDeIdade: boolean) {
+export function pontuar(r: Respostas, maiorDeIdade: boolean, simulador: Conteudo["simulador"]) {
   const alertas: string[] = [];
   let nota = ["valor", "prazo", "sim", "parcela", "lance", "decisor"].reduce((s, id) => s + (PONTOS[r[id]] ?? 0), 0);
 
@@ -29,8 +29,8 @@ export function pontuar(r: Respostas, maiorDeIdade: boolean) {
     }
     const bem = r.obj === "veiculo" ? simulador.carro : simulador.imovel;
     // parcela informada = parcela reduzida; a renda precisa suportar a parcela cheia.
-    const fator = bem.prazo[2] / (1 + simulador.taxaAdm);
-    carta = Math.floor(Math.min((parcela / simulador.reducao) * fator, teto * fator) / 10000) * 10000;
+    const fator = bem.prazoInicial / (1 + simulador.taxaAdm / 100);
+    carta = Math.floor(Math.min((parcela / (Math.max(1, simulador.parcelaReduzida) / 100)) * fator, teto * fator) / 10000) * 10000;
     if (VALOR[r.valor] > carta) {
       nota -= 10;
       alertas.push("Carta desejada acima da capacidade");

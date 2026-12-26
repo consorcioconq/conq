@@ -1,144 +1,162 @@
-// Todo o conteúdo da home. Na próxima fase passa a vir do Supabase, editado pelo admin.
+// Conteúdo original do site. É o que aparece enquanto nada for publicado pelo editor.
 // Textos, taxas e faixas são PROVISÓRIOS até o cliente confirmar.
 
-export const site = {
-  nome: "CONQ",
-  descricao: "A CONQ é uma corretora de consórcio. Planejamento hoje, conquistas para sempre.",
-  instagram: "@conq (a definir)",
-  avisoLegal: "A CONQ é corretora de consórcio, não administradora. Contemplação por sorteio ou lance, sem data garantida.",
-};
-
-export const menu = [
-  ["Consórcio", "#consorcio"],
-  ["Atendimento", "#atendimento"],
-  ["Objetivos", "#objetivos"],
-  ["Depoimentos", "#depoimentos"],
-  ["A CONQ", "#a-conq"],
-  ["FAQ", "#faq"],
-] as const;
-
-export const hero = {
-  titulo: "Planejamento hoje, conquistas para sempre.",
-  destaque: "Seu plano começa antes da compra.",
-  texto: "Conte o que você quer conquistar. Um consultor desenha o caminho com prazo e parcela que cabem na sua realidade.",
-  cta: "Falar com um consultor",
-  ctaSimular: "Simular uma carta",
-  nota: "Atendimento feito por consultores de consórcio",
-  selo: { rotulo: "No consórcio", valor: "Sem juros", detalhe: "há taxa de administração" },
-};
-
-export const manifesto = {
-  linhas: [
-    { antes: "Casa, carro, o próximo passo do seu negócio.", forte: "", depois: "" },
-    { antes: "Todo sonho fica mais perto quando ganha ", forte: "um plano", depois: "." },
-    { antes: "A CONQ transforma vontade em parcela, e parcela em ", forte: "conquista", depois: "." },
+export const conteudoPadrao = {
+  tema: { marca: "#c00008", texto: "#3d0306", fundo: "#f8f0f0", escuro: "#2a0103" },
+  site: {
+    titulo: "CONQ · Corretora de consórcio",
+    descricao: "A CONQ é uma corretora de consórcio. Planejamento hoje, conquistas para sempre.",
+    logo: "/brand/conq-logo-red.svg",
+    slogan: "Planejamento hoje, conquistas para sempre.",
+    instagram: "@conq (a definir)",
+    avisoLegal: "A CONQ é corretora de consórcio, não administradora. Contemplação por sorteio ou lance, sem data garantida.",
+  },
+  secoes: [
+    { id: "topo", visivel: true, layout: "foto-direita" },
+    { id: "consorcio", visivel: true, layout: "foto-direita" },
+    { id: "blocos", visivel: true, layout: "empilhados" },
+    { id: "atendimento", visivel: true, layout: "escuro" },
+    { id: "depoimentos", visivel: true, layout: "padrao" },
+    { id: "objetivos", visivel: true, layout: "simulador-primeiro" },
+    { id: "a-conq", visivel: true, layout: "centralizado" },
+    { id: "faq", visivel: true, layout: "centralizado" },
+    { id: "chamada", visivel: true, layout: "escuro" },
   ],
-};
-
-export const blocos = [
-  {
-    selo: "Consultoria",
-    titulo: "O plano é montado com você.",
-    texto: "Primeiro entendemos o objetivo, o prazo e quanto cabe no mês. A proposta só vem depois.",
-    subtitulo: "Como funciona",
-    itens: [
-      ["Conversa", "o que você quer conquistar e quando"],
-      ["Diagnóstico", "quanto você pode pagar com folga"],
-      ["Proposta", "prazo, parcela e taxa de administração lado a lado"],
-    ],
-    fecho: "Primeiro o plano, depois a assinatura.",
+  menu: { consorcio: "Consórcio", atendimento: "Atendimento", objetivos: "Objetivos", depoimentos: "Depoimentos", sobre: "A CONQ", faq: "FAQ", botao: "Falar com um consultor" },
+  topo: {
+    titulo: "Planejamento hoje, conquistas para sempre.",
+    destaque: "Seu plano começa antes da compra.",
+    texto: "Conte o que você quer conquistar. Um consultor desenha o caminho com prazo e parcela que cabem na sua realidade.",
+    botao: "Falar com um consultor",
+    botaoSimular: "Simular uma carta",
+    nota: "Atendimento feito por consultores de consórcio",
+    imagem: "/imagens%20modelo%20site/hero-mulher.webp",
+    descricaoImagem: "Mulher de camiseta vermelha olhando para cima, sorrindo",
+    seloRotulo: "No consórcio",
+    seloValor: "Sem juros",
+    seloDetalhe: "há taxa de administração",
   },
-  {
-    selo: "Lances",
-    titulo: "Quando vale a pena dar um lance?",
-    texto: "Seu consultor analisa os números do grupo e explica o que eles significam para o seu prazo.",
-    subtitulo: "O que entra na análise",
-    itens: [
-      ["Histórico do grupo", "quantas cotas já foram contempladas"],
-      ["Percentual dos lances", "quanto foi ofertado nas últimas assembleias"],
-      ["Sua posição", "o que isso muda para o seu plano"],
+  manifesto: {
+    imagem: "",
+    linhas: [
+      { antes: "Casa, carro, o próximo passo do seu negócio.", forte: "", depois: "" },
+      { antes: "Todo sonho fica mais perto quando ganha ", forte: "um plano", depois: "." },
+      { antes: "A CONQ transforma vontade em parcela, e parcela em ", forte: "conquista", depois: "." },
     ],
-    fecho: "A decisão é sua, com os números na mesa.",
   },
-  {
-    selo: "Sem papel",
-    titulo: "Tudo resolvido no digital.",
-    texto: "Da assinatura ao registro da cota, você acompanha cada etapa sem sair de casa.",
-    subtitulo: "O que é feito on-line",
-    itens: [
-      ["Contrato", "assinatura eletrônica"],
-      ["Identidade", "validação pelo celular"],
-      ["Registro da cota", "comprovantes enviados por e-mail"],
-    ],
-    fecho: "Menos burocracia no caminho.",
-  },
-  {
-    selo: "Patrimônio",
-    titulo: "Se não for para você, a gente avisa.",
-    texto: "Consórcio é ótimo para quem planeja. Quando não é o caminho certo, falamos com clareza.",
-    subtitulo: "Quando dizemos para esperar",
-    itens: [
-      ["Você precisa do bem agora", "consórcio não é compra imediata"],
-      ["A parcela aperta o mês", "revemos o plano antes de seguir"],
-      ["O objetivo está indefinido", "planejamos primeiro, escolhemos depois"],
-    ],
-    fecho: "O certo antes do rápido.",
-  },
-];
-
-export const consultiva = {
-  selo: "Consultoria digital",
-  titulo: "Entenda com calma. Decida com um consultor.",
-  texto: "Informação clara para tirar dúvidas e gente de verdade na hora de montar o plano.",
-  analisar: { titulo: "Análise do seu momento", texto: "Objetivo, prazo e orçamento vêm antes de qualquer proposta.", tags: ["Imóvel", "Veículo", "Parcela", "Lance"] },
-  conversar: {
-    titulo: "Pergunte o que quiser",
+  blocos: [
+    { id: "consultoria", selo: "Consultoria", titulo: "O plano é montado com você.", texto: "Primeiro entendemos o objetivo, o prazo e quanto cabe no mês. A proposta só vem depois.", subtitulo: "Como funciona", fecho: "Primeiro o plano, depois a assinatura.", imagem: "",
+      itens: [{ titulo: "Conversa", texto: "o que você quer conquistar e quando" }, { titulo: "Diagnóstico", texto: "quanto você pode pagar com folga" }, { titulo: "Proposta", texto: "prazo, parcela e taxa de administração lado a lado" }] },
+    { id: "lances", selo: "Lances", titulo: "Quando vale a pena dar um lance?", texto: "Seu consultor analisa os números do grupo e explica o que eles significam para o seu prazo.", subtitulo: "O que entra na análise", fecho: "A decisão é sua, com os números na mesa.", imagem: "",
+      itens: [{ titulo: "Histórico do grupo", texto: "quantas cotas já foram contempladas" }, { titulo: "Percentual dos lances", texto: "quanto foi ofertado nas últimas assembleias" }, { titulo: "Sua posição", texto: "o que isso muda para o seu plano" }] },
+    { id: "sem-papel", selo: "Sem papel", titulo: "Tudo resolvido no digital.", texto: "Da assinatura ao registro da cota, você acompanha cada etapa sem sair de casa.", subtitulo: "O que é feito on-line", fecho: "Menos burocracia no caminho.", imagem: "",
+      itens: [{ titulo: "Contrato", texto: "assinatura eletrônica" }, { titulo: "Identidade", texto: "validação pelo celular" }, { titulo: "Registro da cota", texto: "comprovantes enviados por e-mail" }] },
+    { id: "patrimonio", selo: "Patrimônio", titulo: "Se não for para você, a gente avisa.", texto: "Consórcio é ótimo para quem planeja. Quando não é o caminho certo, falamos com clareza.", subtitulo: "Quando dizemos para esperar", fecho: "O certo antes do rápido.", imagem: "",
+      itens: [{ titulo: "Você precisa do bem agora", texto: "consórcio não é compra imediata" }, { titulo: "A parcela aperta o mês", texto: "revemos o plano antes de seguir" }, { titulo: "O objetivo está indefinido", texto: "planejamos primeiro, escolhemos depois" }] },
+  ],
+  consultiva: {
+    selo: "Consultoria digital",
+    titulo: "Entenda com calma. Decida com um consultor.",
+    texto: "Informação clara para tirar dúvidas e gente de verdade na hora de montar o plano.",
+    analiseTitulo: "Análise do seu momento",
+    analiseTexto: "Objetivo, prazo e orçamento vêm antes de qualquer proposta.",
+    etiquetas: "Imóvel, Veículo, Parcela, Lance",
+    conversaTitulo: "Pergunte o que quiser",
     pergunta: "Qual a diferença entre consórcio e financiamento?",
     resposta: "No financiamento há juros. No consórcio há taxa de administração, e o crédito sai por sorteio ou lance.",
+    conversaBotao: "Conversar agora",
+    documentosTitulo: "Documentos sem papel",
+    documentos: "Contrato digital, Identidade verificada, Cota registrada",
   },
-  proteger: { titulo: "Documentos sem papel", itens: ["Contrato digital", "Identidade verificada", "Cota registrada"] },
-};
-
-export const depoimentos = {
-  selo: "Quem já é cliente",
-  titulo: "O que os clientes falam da CONQ.",
-  texto: "Este espaço está reservado para depoimentos reais, com autorização de cada cliente.",
-};
-
-export const faq = {
-  Geral: [
-    ["O que é a CONQ?", "Uma corretora de consórcio. Ajudamos a escolher a carta, montar a estratégia e acompanhar o plano."],
-    ["A CONQ é uma administradora?", "Não. A CONQ é corretora. As cotas são emitidas por administradora autorizada pelo Banco Central."],
+  depoimentos: {
+    selo: "Quem já é cliente",
+    titulo: "O que os clientes falam da CONQ.",
+    texto: "Este espaço está reservado para depoimentos reais, com autorização de cada cliente.",
+    videos: [{ nome: "", detalhe: "", link: "", capa: "" }],
+    textos: [{ texto: "", nome: "", detalhe: "" }],
+  },
+  objetivos: {
+    selo: "Objetivos",
+    tituloAntes: "Para onde você quer ir, ",
+    tituloDestaque: "sem juros",
+    tituloDepois: " no caminho.",
+    texto: "Todo consórcio começa com uma conquista em mente. Qual é a sua?",
+    produtos: [
+      { nome: "Imóvel", texto: "Comprar, construir, reformar ou sair do financiamento.", imagem: "", itens: "Sem juros, Parcelas planejadas, Estratégia de lance, Documentos digitais" },
+      { nome: "Veículo", texto: "Carro novo, moto ou frota para o seu negócio.", imagem: "", itens: "Consultor dedicado, Estratégia de lance, Taxa explicada antes de assinar" },
+    ],
+    outroTitulo: "Tem um objetivo diferente?",
+    outroTexto: "Um consultor monta o plano sob medida.",
+  },
+  simulador: {
+    titulo: "Faça a conta da sua conquista.",
+    taxaAdm: 22,
+    parcelaReduzida: 50,
+    imovel: { bemMin: 100000, bemMax: 3000000, bemPasso: 10000, bemInicial: 400000, parcelaMin: 500, parcelaMax: 20000, parcelaPasso: 100, parcelaInicial: 1500, prazoMin: 60, prazoMax: 220, prazoInicial: 200, atalhos: "120, 160, 180, 200, 220" },
+    carro: { bemMin: 20000, bemMax: 250000, bemPasso: 5000, bemInicial: 80000, parcelaMin: 300, parcelaMax: 6000, parcelaPasso: 50, parcelaInicial: 700, prazoMin: 24, prazoMax: 100, prazoInicial: 80, atalhos: "36, 48, 60, 80, 100" },
+  },
+  sobre: { selo: "A CONQ", titulo: "Uma corretora de consórcio com gente de verdade.", texto: "Atendemos cliente por cliente, com um plano feito para a realidade de cada um.", imagem: "" },
+  faq: {
+    tituloAntes: "Nós temos as ",
+    tituloDestaque: "respostas",
+    grupos: [
+      { nome: "Geral", perguntas: [{ pergunta: "O que é a CONQ?", resposta: "Uma corretora de consórcio. Ajudamos a escolher a carta, montar a estratégia e acompanhar o plano." }, { pergunta: "A CONQ é uma administradora?", resposta: "Não. A CONQ é corretora. As cotas são emitidas por administradora autorizada pelo Banco Central." }] },
+      { nome: "Consórcio", perguntas: [{ pergunta: "Consórcio tem juros?", resposta: "Não há juros. Há taxa de administração e outros encargos previstos no contrato." }, { pergunta: "Como funciona a contemplação?", resposta: "Por sorteio ou por lance, nas assembleias do grupo." }, { pergunta: "Em quanto tempo sou contemplado?", resposta: "Não existe data garantida." }] },
+      { nome: "Atendimento", perguntas: [{ pergunta: "Como eu começo?", resposta: "Responda o diagnóstico. Se o perfil for compatível, um consultor fala com você." }, { pergunta: "Falar com um consultor tem custo?", resposta: "Não. Você só assina se o plano fizer sentido." }] },
+    ],
+  },
+  chamada: { titulo: "Toda conquista tem um primeiro dia.", texto: "Fale com um consultor da CONQ, sem custo e sem compromisso.", botao: "Falar com um consultor" },
+  privacidade: [
+    { titulo: "Versão provisória", texto: "Razão social, CNPJ, endereço e canal de privacidade: a definir." },
+    { titulo: "O que coletamos", texto: "Nome, e-mail, WhatsApp, as respostas do diagnóstico (incluindo faixa de renda e situação do CPF) e a origem da sua visita. Se você não recusar os cookies, registramos também como o site é usado (páginas, cliques, rolagem e tempo), com um identificador aleatório. O que você digita nos campos não entra nesse registro." },
+    { titulo: "Para que usamos", texto: "Para avaliar o perfil, entrar em contato sobre consórcio e medir o desempenho do site e dos anúncios." },
+    { titulo: "Com quem compartilhamos", texto: "Com a administradora de consórcio, quando você decidir seguir, e com fornecedores de hospedagem e banco de dados, que podem estar fora do Brasil." },
+    { titulo: "Seus direitos", texto: "Você pode pedir acesso, correção ou exclusão dos seus dados, conforme a LGPD." },
   ],
-  "Consórcio": [
-    ["Consórcio tem juros?", "Não há juros. Há taxa de administração e outros encargos previstos no contrato."],
-    ["Como funciona a contemplação?", "Por sorteio ou por lance, nas assembleias do grupo."],
-    ["Em quanto tempo sou contemplado?", "Não existe data garantida."],
-  ],
-  Atendimento: [
-    ["Como eu começo?", "Responda o diagnóstico. Se o perfil for compatível, você escolhe um horário com um consultor."],
-    ["Falar com um consultor tem custo?", "Não. Você só assina se o plano fizer sentido."],
-  ],
 };
 
-export const produtos = [
-  { nome: "Imóvel", texto: "Comprar, construir, reformar ou sair do financiamento.", itens: ["Sem juros", "Parcelas planejadas", "Estratégia de lance", "Documentos digitais"] },
-  { nome: "Veículo", texto: "Carro novo, moto ou frota para o seu negócio.", itens: ["Consultor dedicado", "Estratégia de lance", "Taxa explicada antes de assinar"] },
-];
+export type Conteudo = typeof conteudoPadrao;
+export type SecaoId = "topo" | "consorcio" | "blocos" | "atendimento" | "depoimentos" | "objetivos" | "a-conq" | "faq" | "chamada";
 
-export const sobre = {
-  titulo: "Uma corretora de consórcio com gente de verdade.",
-  texto: "Atendemos cliente por cliente, com um plano feito para a realidade de cada um.",
+export const SECOES_SITE: Record<SecaoId, { nome: string; layouts: [string, string][] }> = {
+  topo: { nome: "Topo", layouts: [["foto-direita", "Foto à direita"], ["foto-esquerda", "Foto à esquerda"], ["centralizado", "Centralizado"]] },
+  consorcio: { nome: "Frase de impacto", layouts: [["foto-direita", "Foto à direita"], ["foto-esquerda", "Foto à esquerda"], ["so-texto", "Só o texto"]] },
+  blocos: { nome: "Blocos de explicação", layouts: [["empilhados", "Cards empilhados"], ["lista", "Um abaixo do outro"], ["grade", "Grade de 2 colunas"]] },
+  atendimento: { nome: "Consultoria digital", layouts: [["escuro", "Fundo escuro"], ["claro", "Fundo claro"]] },
+  depoimentos: { nome: "Depoimentos", layouts: [["padrao", "Vídeos primeiro"], ["textos-primeiro", "Textos primeiro"]] },
+  objetivos: { nome: "Objetivos e simulador", layouts: [["simulador-primeiro", "Simulador primeiro"], ["produtos-primeiro", "Produtos primeiro"]] },
+  "a-conq": { nome: "Sobre a empresa", layouts: [["centralizado", "Centralizado"], ["com-foto", "Texto e foto"]] },
+  faq: { nome: "Perguntas frequentes", layouts: [["centralizado", "Centralizado"], ["lado-a-lado", "Título ao lado"]] },
+  chamada: { nome: "Chamada final", layouts: [["escuro", "Fundo escuro"], ["marca", "Cor da marca"]] },
 };
 
-export const chamada = {
-  titulo: "Toda conquista tem um primeiro dia.",
-  texto: "Fale com um consultor da CONQ, sem custo e sem compromisso.",
-};
+// Só aceita o formato do conteúdo original: descarta campos desconhecidos, tipos errados e links perigosos.
+const HEX = /^#[0-9a-f]{6}$/i;
+const LINK = /^(https:\/\/|\/(?!\/))/;
+function ajustar(modelo: unknown, dado: unknown, chave: string): unknown {
+  if (Array.isArray(modelo)) return Array.isArray(dado) ? dado.slice(0, 30).map((d) => ajustar(modelo[0], d, chave)) : modelo;
+  if (typeof modelo === "object" && modelo) {
+    const d = (typeof dado === "object" && dado ? dado : {}) as Record<string, unknown>;
+    return Object.fromEntries(Object.entries(modelo).map(([k, v]) => [k, ajustar(v, d[k], k)]));
+  }
+  if (typeof dado !== typeof modelo) return modelo;
+  if (typeof dado === "number") return Number.isFinite(dado) && dado >= 0 && dado <= 1e9 ? dado : modelo;
+  if (typeof dado === "string") {
+    if (HEX.test(modelo as string)) return HEX.test(dado) ? dado : modelo;
+    if (["logo", "imagem", "capa", "link"].includes(chave)) return dado === "" || LINK.test(dado) ? dado.slice(0, 500) : "";
+    return dado.slice(0, 3000);
+  }
+  return dado;
+}
 
-export const simulador = {
-  taxaAdm: 0.22,
-  reducao: 0.5,
-  imovel: { rotulo: "o imóvel", bem: [100000, 3000000, 10000, 400000], parcela: [500, 20000, 100, 1500], prazo: [60, 220, 200], atalhos: [120, 160, 180, 200, 220] },
-  carro: { rotulo: "o carro", bem: [20000, 250000, 5000, 80000], parcela: [300, 6000, 50, 700], prazo: [24, 100, 80], atalhos: [36, 48, 60, 80, 100] },
-};
+export function normalizar(dado: unknown): Conteudo {
+  const c = ajustar(conteudoPadrao, dado, "") as Conteudo;
+  // Cada seção aparece exatamente uma vez, com um layout que existe.
+  const vistas = new Set<string>();
+  const secoes = [...c.secoes, ...conteudoPadrao.secoes].filter((s) => s.id in SECOES_SITE && !vistas.has(s.id) && vistas.add(s.id));
+  c.secoes = secoes.map((s) => {
+    const layouts = SECOES_SITE[s.id as SecaoId].layouts;
+    return layouts.some(([k]) => k === s.layout) ? s : { ...s, layout: layouts[0][0] };
+  });
+  return c;
+}

@@ -1,23 +1,21 @@
 "use client";
 import { useState } from "react";
-import { faq } from "@/lib/content";
+import type { Conteudo } from "@/lib/content";
 
-type Aba = keyof typeof faq;
-
-export default function Faq() {
-  const [aba, setAba] = useState<Aba>("Geral");
+export default function Faq({ grupos }: { grupos: Conteudo["faq"]["grupos"] }) {
+  const [aba, setAba] = useState(0);
+  const grupo = grupos[aba] ?? grupos[0];
+  if (!grupo) return null;
   return (
-    <>
-      <div className="abas centro">
-        {(Object.keys(faq) as Aba[]).map((a) => (
-          <button key={a} className={a === aba ? "on" : ""} aria-pressed={a === aba} onClick={() => setAba(a)}>{a}</button>
-        ))}
-      </div>
+    <div>
+      {grupos.length > 1 && (
+        <div className="abas centro">
+          {grupos.map((g, i) => <button key={i} className={g === grupo ? "on" : ""} aria-pressed={g === grupo} onClick={() => setAba(i)}>{g.nome}</button>)}
+        </div>
+      )}
       <div className="perguntas">
-        {faq[aba].map(([p, r]) => (
-          <details key={p} className="card"><summary>{p}</summary><p>{r}</p></details>
-        ))}
+        {grupo.perguntas.map((p, i) => <details key={aba + "-" + i} className="card"><summary>{p.pergunta}</summary><p>{p.resposta}</p></details>)}
       </div>
-    </>
+    </div>
   );
 }

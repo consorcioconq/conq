@@ -1,11 +1,25 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { simulador as cfg } from "@/lib/content";
+import type { Conteudo } from "@/lib/content";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-export default function Simulador() {
+type Config = Conteudo["simulador"];
+const faixas = (t: Config["imovel"]) => ({
+  bem: [t.bemMin, t.bemMax, t.bemPasso, t.bemInicial],
+  parcela: [t.parcelaMin, t.parcelaMax, t.parcelaPasso, t.parcelaInicial],
+  prazo: [Math.max(1, t.prazoMin), Math.max(1, t.prazoMax), Math.max(1, t.prazoInicial)],
+  atalhos: t.atalhos.split(",").map(Number).filter((n) => n > 0),
+});
+
+export default function Simulador({ dados }: { dados: Config }) {
+  const cfg = {
+    taxaAdm: dados.taxaAdm / 100,
+    reducao: Math.max(1, dados.parcelaReduzida) / 100,
+    imovel: { rotulo: "o imóvel", ...faixas(dados.imovel) },
+    carro: { rotulo: "o carro", ...faixas(dados.carro) },
+  };
   const [tipo, setTipo] = useState<"imovel" | "carro">("imovel");
   const [modo, setModo] = useState<"bem" | "parcela">("bem");
   const c = cfg[tipo];
@@ -30,7 +44,7 @@ export default function Simulador() {
       <div className="simul-topo">
         <div>
           <span className="rotulo">Simulador</span>
-          <h3>Faça a conta da sua conquista.</h3>
+          <h3>{dados.titulo}</h3>
         </div>
         <div className="abas">
           {(["imovel", "carro"] as const).map((t) => (

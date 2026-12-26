@@ -59,3 +59,34 @@
   .acesso-caixa { animation-delay: .12s; }
 }
 @keyframes entrada { from { opacity: 0; transform: translateY(14px); } }
+
+/* Editor */
+.adm:has(.ed) { max-width: none; padding-bottom: 20px; }
+.ed-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; font-size: .86rem; }
+.ed-barra span { margin-right: auto; color: var(--muted); }
+.ed-barra .btn { color: #fff; }
+.ed-corpo { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; height: calc(100dvh - 150px); min-height: 480px; }
+.ed-form { overflow-y: auto; padding-right: 6px; }
+.ed-form h2 { margin: 18px 0 10px; }
+.ed-form h2:first-child { margin-top: 0; }
+.ed-secao { border-radius: 14px; padding: 12px 16px; margin-bottom: 8px; box-shadow: none; border: 1px solid var(--line); }
+.ed-secao > summary, .ed-grupo > summary { cursor: pointer; font-size: .9rem; }
+.ed-secao > summary em { margin-left: 8px; font-size: .76rem; color: var(--muted); }
+.ed-grupo { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.ed-grupo > summary { font-size: .84rem; font-weight: 600; }
+.ed-campo { display: grid; gap: 4px; margin-top: 10px; font-size: .8rem; font-weight: 600; }
+.ed-campo input, .ed-campo textarea, .ed-campo select { width: 100%; font: inherit; font-weight: 400; font-size: .86rem; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #fff; }
+.ed-campo input[type=color] { height: 40px; padding: 3px; cursor: pointer; }
+.ed-campo textarea { resize: vertical; }
+.ed-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ed-marcar { font-size: .82rem; display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.ed-botao { font: inherit; font-size: .78rem; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fff; cursor: pointer; }
+.ed-botao:disabled { opacity: .4; cursor: default; }
+.ed-lista { margin-top: 6px; }
+.ed-lista > .ed-botao { margin-top: 8px; }
+.ed-imagem { display: flex; align-items: center; gap: 8px; }
+.ed-imagem img, .ed-imagem i { width: 72px; height: 54px; object-fit: contain; border-radius: 8px; background: color-mix(in srgb, var(--red) 55%, #999); display: grid; place-items: center; font-size: .66rem; color: #fff; font-style: normal; }
+.ed-versao { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: .82rem; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.ed-previa { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; height: 100%; }
+.ed-previa iframe { display: block; border: 0; transform-origin: 0 0; }
+@media (max-width: 900px) { .ed-corpo { grid-template-columns: 1fr; height: auto; } .ed-form { overflow: visible; } .ed-previa { height: 70vh; } }

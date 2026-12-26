@@ -1,4 +1,5 @@
 import { ativas, type Respostas } from "@/lib/perguntas";
+import { publicado } from "@/lib/conteudo-servidor";
 import { pontuar } from "@/lib/pontuacao";
 import { banco } from "@/lib/supabase-servidor";
 
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     legiveis[p.rotulo] = opcao.l;
   }
 
-  const r = pontuar(respostas, corpo.maior === true);
+  const r = pontuar(respostas, corpo.maior === true, (await publicado()).simulador);
   const origem = Object.fromEntries(
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer", "entrada"]
       .map((k) => [k, texto(corpo.origem?.[k], 300)])
