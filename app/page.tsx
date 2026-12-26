@@ -143,7 +143,7 @@ export default function Home() {
           <small>{c.site.avisoLegal}</small>
         </div>
         <div><b>Índice</b>{c.menu.slice(0, 4).map(([t, h]) => <a key={h} href={h}>{t}</a>)}</div>
-        <div><b>CONQ</b><a href="#a-conq">A CONQ</a><a href="#faq">Perguntas frequentes</a><Link href="/diagnostico">Falar com um consultor</Link></div>
+        <div><b>CONQ</b><a href="#a-conq">A CONQ</a><Link href="/privacidade">Privacidade</Link><a href="#faq">Perguntas frequentes</a><Link href="/diagnostico">Falar com um consultor</Link></div>
       </footer>
     </>
   );
