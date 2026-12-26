@@ -1,10 +1,12 @@
-// Envia o vídeo direto ao Storage e tira dele uma foto para servir de capa.
+// Comprime o vídeo, envia direto ao Storage e tira dele uma foto para servir de capa.
 import { createClient } from "@supabase/supabase-js";
 import { autorizarEnvio } from "@/app/admin/editor-acoes";
 import { tamanho } from "./comprimir";
+import { comprimirVideo } from "./comprimir-video";
 import { enviarImagem } from "./enviar-imagem";
 
 const MAXIMO = 50 * 1024 * 1024;
+const ENTRADA = 600 * 1024 * 1024;
 
 function fotoDoVideo(arquivo: File) {
   return new Promise<File | null>((resolver) => {
@@ -27,9 +29,14 @@ function fotoDoVideo(arquivo: File) {
   });
 }
 
-export async function enviarVideo(arquivo: File) {
-  if (!["video/mp4", "video/webm"].includes(arquivo.type)) throw new Error("Use um vídeo MP4 ou WebM. Vídeo de iPhone (.mov) precisa ser convertido antes.");
-  if (arquivo.size > MAXIMO) throw new Error(`O vídeo tem ${tamanho(arquivo.size)}. O limite é 50 MB: reduza a qualidade ou envie ao YouTube e cole o link.`);
+export async function enviarVideo(original: File, avisar: (etapa: string) => void) {
+  if (!original.type.startsWith("video/")) throw new Error("Escolha um arquivo de vídeo.");
+  if (original.size > ENTRADA) throw new Error(`O vídeo tem ${tamanho(original.size)}. O máximo para comprimir aqui é 600 MB.`);
+  avisar("Comprimindo...");
+  const arquivo = await comprimirVideo(original, MAXIMO, (f) => avisar(`Comprimindo ${Math.round(f * 100)}%`));
+  if (!["video/mp4", "video/webm"].includes(arquivo.type)) throw new Error("Este navegador não conseguiu converter o vídeo. Tente no Chrome ou Edge, ou envie um MP4.");
+  if (arquivo.size > MAXIMO) throw new Error(`Mesmo comprimido, o vídeo tem ${tamanho(arquivo.size)}. O limite é 50 MB: corte um trecho ou envie ao YouTube e cole o link.`);
+  avisar("Enviando...");
   const permissao = await autorizarEnvio(arquivo.type);
   if (!permissao) throw new Error("Não foi possível autorizar o envio.");
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
@@ -38,5 +45,5 @@ export async function enviarVideo(arquivo: File) {
   // A capa é um extra: se não der para gerar, o vídeo continua valendo.
   const foto = await fotoDoVideo(arquivo);
   const capa = foto ? await enviarImagem(foto).then((r) => r.url).catch(() => "") : "";
-  return { url: permissao.url, capa, resumo: tamanho(arquivo.size) };
+  return { url: permissao.url, capa, resumo: arquivo === original ? `${tamanho(arquivo.size)}, sem compressão` : `${tamanho(original.size)} → ${tamanho(arquivo.size)}` };
 }

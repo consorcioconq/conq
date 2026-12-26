@@ -68,7 +68,8 @@ function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar
 
 // Link colado ou arquivo enviado. A capa gerada só entra se ainda não houver uma.
 function Video({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar: (link: string, capa?: string) => void }) {
-  const [enviando, setEnviando] = useState(false);
+  const [etapa, setEtapa] = useState("");
+  const enviando = etapa !== "";
   const [nota, setNota] = useState({ texto: "", erro: false });
   return (
     <div className="ed-campo">
@@ -76,21 +77,21 @@ function Video({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar:
       <input value={valor} placeholder="https://" onChange={(e) => mudar(e.target.value)} />
       <div className="ed-imagem">
         <label className="ed-botao">
-          {enviando ? "Enviando, aguarde..." : "Enviar vídeo"}
-          <input type="file" accept="video/mp4,video/webm" hidden disabled={enviando} onChange={async (e) => {
+          {etapa || "Enviar vídeo"}
+          <input type="file" accept="video/*" hidden disabled={enviando} onChange={async (e) => {
             const arquivo = e.target.files?.[0];
             e.target.value = "";
             if (!arquivo) return;
-            setEnviando(true);
+            setEtapa("Preparando...");
             setNota({ texto: "", erro: false });
             try {
-              const { url, capa, resumo } = await enviarVideo(arquivo);
+              const { url, capa, resumo } = await enviarVideo(arquivo, setEtapa);
               mudar(url, capa);
               setNota({ texto: `Vídeo enviado (${resumo})`, erro: false });
             } catch (falha) {
               setNota({ texto: falha instanceof Error ? falha.message : "Não foi possível enviar esse vídeo.", erro: true });
             }
-            setEnviando(false);
+            setEtapa("");
           }} />
         </label>
         {valor && <button type="button" className="ed-botao" onClick={() => mudar("")}>Remover</button>}
