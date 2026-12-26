@@ -195,3 +195,8 @@ button.btn { color: #fff; }
 .destaque-carta strong { color: var(--red); font-size: 2rem; }
 .texto { max-width: 720px; padding-block: 40px 80px; }
 .texto h3 { margin-top: 26px; }
+
+.aviso { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: 16px; max-width: 560px; margin-inline: auto; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-radius: 18px; border: 1px solid var(--line); font-size: .85rem; }
+.aviso p { flex: 1 1 240px; }
+.aviso a { color: var(--red); text-decoration: underline; }
+.aviso div { display: flex; gap: 8px; }

@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { exigirAdmin } from "@/lib/supabase-sessao";
+import { sair } from "../acoes";
+
+export default async function Painel({ children }: { children: React.ReactNode }) {
+  await exigirAdmin();
+  return (
+    <div className="adm">
+      <header className="adm-topo">
+        <img src="/brand/conq-logo-red.svg" alt="CONQ" className="logo" />
+        <Link href="/admin">Métricas</Link>
+        <Link href="/admin/leads">Leads</Link>
+        <Link href="/admin/mapa">Mapa de calor</Link>
+        <a href="/" target="_blank" rel="noopener">Ver site</a>
+        <form action={sair}><button>Sair</button></form>
+      </header>
+      {children}
+    </div>
+  );
+}

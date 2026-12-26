@@ -16,7 +16,7 @@ export default function Home() {
       <Nav />
 
       <main>
-        <section className="hero wrap">
+        <section className="hero wrap" data-secao="topo">
           <div>
             <h1>{c.hero.titulo}</h1>
             <p className="destaque">{c.hero.destaque}</p>
@@ -40,7 +40,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="manifesto" id="consorcio">
+        <section className="manifesto" id="consorcio" data-secao="consorcio">
           <div className="wrap duas">
             <div>{c.manifesto.linhas.map((l) => <p key={l.antes}>{l.antes}<em>{l.forte}</em>{l.depois}</p>)}</div>
             <Foto className="alta" />
@@ -49,7 +49,7 @@ export default function Home() {
 
         <section className="wrap blocos">
           {c.blocos.map((b, i) => (
-            <article className="bloco card" key={b.selo} style={{ "--i": i, "--resto": c.blocos.length - 1 - i } as React.CSSProperties}>
+            <article className="bloco card" key={b.selo} data-secao={b.selo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "-")} style={{ "--i": i, "--resto": c.blocos.length - 1 - i } as React.CSSProperties}>
               <div className="bloco-texto">
                 <Selo>{b.selo}</Selo>
                 <h2>{b.titulo}</h2>
@@ -63,7 +63,7 @@ export default function Home() {
           ))}
         </section>
 
-        <section className="escura" id="atendimento">
+        <section className="escura" id="atendimento" data-secao="atendimento">
           <div className="wrap centro">
             <Selo>{c.consultiva.selo}</Selo>
             <h2>{c.consultiva.titulo}</h2>
@@ -88,14 +88,14 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="wrap centro secao" id="depoimentos">
+        <section className="wrap centro secao" id="depoimentos" data-secao="depoimentos">
           <Selo>{c.depoimentos.selo}</Selo>
           <h2>{c.depoimentos.titulo}</h2>
           <p>{c.depoimentos.texto}</p>
           <div className="videos">{[1, 2, 3, 4].map((n) => <div className="video" key={n}><span>▶</span><small>Vídeo de cliente</small></div>)}</div>
         </section>
 
-        <section className="wrap centro secao" id="objetivos">
+        <section className="wrap centro secao" id="objetivos" data-secao="objetivos">
           <Selo>Objetivos</Selo>
           <h2>Para onde você quer ir, <mark>sem juros</mark> no caminho.</h2>
           <p>Todo consórcio começa com uma conquista em mente. Qual é a sua?</p>
@@ -114,21 +114,21 @@ export default function Home() {
           <div className="outro card"><p><b>Tem um objetivo diferente?</b> Um consultor monta o plano sob medida.</p><Link href="/diagnostico" className="link">Falar com um consultor →</Link></div>
         </section>
 
-        <section className="wrap centro secao" id="a-conq">
+        <section className="wrap centro secao" id="a-conq" data-secao="a-conq">
           <Selo>A CONQ</Selo>
           <h2>{c.sobre.titulo}</h2>
           <p>{c.sobre.texto}</p>
           <div className="contato card"><span className="rotulo">Falar com a gente</span><h3>Contato direto</h3><p>{c.site.instagram}</p><Link href="/diagnostico" className="btn">Falar com um consultor</Link></div>
         </section>
 
-        <section className="wrap centro secao" id="faq">
+        <section className="wrap centro secao" id="faq" data-secao="faq">
           <Selo>FAQ</Selo>
           <h2>Nós temos as <mark>respostas</mark>.</h2>
           <Faq />
         </section>
 
         <section className="wrap">
-          <div className="chamada centro">
+          <div className="chamada centro" data-secao="chamada">
             <h2>{c.chamada.titulo}</h2>
             <p>{c.chamada.texto}</p>
             <Link href="/diagnostico" className="btn">Falar com um consultor</Link>

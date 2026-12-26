@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { registrar } from "./Rastreador";
 import { ativas, type Respostas } from "@/lib/perguntas";
 
 type Resultado = { rota: "A" | "D"; carta: number | null };
@@ -19,6 +20,10 @@ export default function Diagnostico() {
 
   const lista = ativas(respostas);
   const pergunta = lista[passo];
+  const etapa = resultado ? "resultado" : passo < 0 ? "inicio" : pergunta?.id ?? "contato";
+
+  // Funil: registra cada etapa exibida.
+  useEffect(() => registrar("quiz", { etapa }), [etapa]);
 
   function responder(id: string, k: string) {
     const novas = { ...respostas, [id]: k };

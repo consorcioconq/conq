@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Rubik } from "next/font/google";
 import { site } from "@/lib/content";
 import Origem from "@/components/Origem";
+import Rastreador from "@/components/Rastreador";
 import "./globals.css";
 
 const rubik = Rubik({ subsets: ["latin"], variable: "--font" });
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#c00008" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={rubik.variable}>
-      <body>{children}<Origem /></body>
+      <body>{children}<Origem /><Rastreador /></body>
     </html>
   );
 }
