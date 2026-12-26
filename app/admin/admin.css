@@ -90,3 +90,17 @@
 .ed-previa { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; height: 100%; }
 .ed-previa iframe { display: block; border: 0; transform-origin: 0 0; }
 @media (max-width: 900px) { .ed-corpo { grid-template-columns: 1fr; height: auto; } .ed-form { overflow: visible; } .ed-previa { height: 70vh; } }
+
+/* Menu de estilo sobre a prévia */
+.ed-previa { position: relative; }
+.ed-menu { position: absolute; z-index: 20; width: 280px; overflow-y: auto; display: grid; gap: 10px; align-content: start; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 18px 50px rgb(0 0 0 / .22); border: 1px solid var(--line); font-size: .82rem; }
+.ed-menu-topo { display: flex; justify-content: space-between; align-items: center; font-size: .95rem; }
+.ed-niveis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ed-niveis button { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: .76rem; font-weight: 600; }
+.ed-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ed-linha select, .ed-linha input[type="number"] { width: 130px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.ed-linha input[type="color"] { width: 44px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 2px; cursor: pointer; }
+.ed-cor { display: flex; align-items: center; gap: 8px; }
+.ed-cor em { color: var(--muted); font-size: .74rem; }
+.ed-secao.marcado { outline: 2px solid #1668e3; }
+.ed-form [data-campo].marcado { outline: 2px solid #1668e3; outline-offset: 3px; border-radius: 8px; background: #eaf2fe; }

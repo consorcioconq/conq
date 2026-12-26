@@ -5,14 +5,15 @@ export type Fala = { texto: string; nome: string; detalhe: string; estrelas: num
 // Enquanto o texto for o de fábrica, o card se identifica como exemplo.
 const EXEMPLOS = new Set(conteudoPadrao.depoimentos.textos.map((t) => t.texto));
 
-type Props = { falas: Fala[]; editar?: boolean; ed: (caminho: string) => { "data-ed"?: string } };
+type Marca = (chave: string) => { "data-ed"?: string; "data-est"?: string };
+type Props = { falas: Fala[]; editar?: boolean; ed: Marca; est: Marca };
 
 // Depoimentos em colunas que rolam sozinhas. Com poucos, vira uma grade parada.
-export default function Mural({ falas, editar, ed }: Props) {
+export default function Mural({ falas, editar, ed, est }: Props) {
   const cartao = (f: Fala, chave: string, copia = false) => {
     const estrelas = Math.min(5, Math.max(0, Math.round(f.estrelas)));
     return (
-      <article className="card fala" key={chave} aria-hidden={copia || undefined}>
+      <article key={chave} className="card fala" {...est("cartao:depoimentos.textos")} aria-hidden={copia || undefined}>
         {estrelas > 0 && <span className="estrelas" role="img" aria-label={`${estrelas} de 5 estrelas`}>{"★".repeat(estrelas)}</span>}
         {EXEMPLOS.has(f.texto) && <span className="exemplo">Exemplo</span>}
         <p {...ed(`depoimentos.textos.${f.n}.texto`)}>{f.texto}</p>

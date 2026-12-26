@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
 import { enviarImagem } from "@/lib/enviar-imagem";
+import { gerarCSS, temaCSS } from "@/lib/estilos";
+import MenuEstilo from "./MenuEstilo";
 import { conteudoPadrao, SECOES_SITE, type Conteudo, type SecaoId } from "@/lib/content";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -60,17 +62,18 @@ function Imagem({ rotulo, valor, mudar }: { rotulo: string; valor: string; mudar
   );
 }
 
-function Campos({ campos, valor, mudar }: { campos: Campo[]; valor: any; mudar: Mudar }) {
+function Campos({ campos, valor, mudar, base }: { campos: Campo[]; valor: any; mudar: Mudar; base: string }) {
   return <>{campos.map((c) => {
     // Chave vazia: a lista é o próprio valor.
     const v = c.chave ? valor[c.chave] : valor;
     const set: Mudar = (novo) => mudar(c.chave ? { ...valor, [c.chave]: novo } : novo);
-    if (c.tipo === "grupo") return <details key={c.chave} className="ed-grupo"><summary>{c.rotulo}</summary><Campos campos={c.campos} valor={v} mudar={set} /></details>;
-    if (c.tipo === "lista") return <Lista key={c.chave} campo={c} itens={v} mudar={set} />;
-    if (c.tipo === "simnao") return <label key={c.chave} className="ed-campo ed-marcar"><input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} /> {c.rotulo}</label>;
-    if (c.tipo === "imagem") return <Imagem key={c.chave} rotulo={c.rotulo} valor={v} mudar={set} />;
+    const end = c.chave ? `${base}.${c.chave}` : base;
+    if (c.tipo === "grupo") return <details key={c.chave} className="ed-grupo" data-campo={end}><summary>{c.rotulo}</summary><Campos campos={c.campos} valor={v} mudar={set} base={end} /></details>;
+    if (c.tipo === "lista") return <Lista key={c.chave} campo={c} itens={v} mudar={set} base={end} />;
+    if (c.tipo === "simnao") return <label key={c.chave} data-campo={end} className="ed-campo ed-marcar"><input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} /> {c.rotulo}</label>;
+    if (c.tipo === "imagem") return <div key={c.chave} data-campo={end}><Imagem rotulo={c.rotulo} valor={v} mudar={set} /></div>;
     return (
-      <label key={c.chave} className="ed-campo">
+      <label key={c.chave} data-campo={end} className="ed-campo">
         <span>{c.rotulo}</span>
         {c.tipo === "longo" ? <textarea rows={3} value={v} onChange={(e) => set(e.target.value)} />
           : c.tipo === "cor" ? <input type="color" value={v} onChange={(e) => set(e.target.value)} />
@@ -81,30 +84,32 @@ function Campos({ campos, valor, mudar }: { campos: Campo[]; valor: any; mudar: 
   })}</>;
 }
 
-function Lista({ campo, itens, mudar }: { campo: Extract<Campo, { tipo: "lista" }>; itens: any[]; mudar: Mudar }) {
+function Lista({ campo, itens, mudar, base }: { campo: Extract<Campo, { tipo: "lista" }>; itens: any[]; mudar: Mudar; base: string }) {
   const mover = (i: number, passo: number) => {
     const nova = [...itens];
     [nova[i], nova[i + passo]] = [nova[i + passo], nova[i]];
     mudar(nova);
   };
   return (
-    <div className="ed-lista">
+    <div className="ed-lista" data-campo={base}>
       <span className="rotulo cinza">{campo.rotulo}</span>
       {itens.map((item, i) => (
-        <details key={i} className="ed-grupo">
+        <details key={i} className="ed-grupo" data-campo={`${base}.${i}`}>
           <summary>{campo.item} {i + 1}{item.titulo || item.nome || item.pergunta ? `: ${item.titulo || item.nome || item.pergunta}` : ""}</summary>
           <div className="ed-acoes">
             <button type="button" className="ed-botao" disabled={i === 0} onClick={() => mover(i, -1)}>↑ Subir</button>
             <button type="button" className="ed-botao" disabled={i === itens.length - 1} onClick={() => mover(i, 1)}>↓ Descer</button>
             {!campo.fixo && itens.length > 1 && <button type="button" className="ed-botao" onClick={() => confirm("Excluir este item?") && mudar(itens.filter((_, n) => n !== i))}>Excluir</button>}
           </div>
-          <Campos campos={campo.campos} valor={item} mudar={(novo) => mudar(itens.map((x, n) => (n === i ? novo : x)))} />
+          <Campos campos={campo.campos} valor={item} base={`${base}.${i}`} mudar={(novo) => mudar(itens.map((x, n) => (n === i ? novo : x)))} />
         </details>
       ))}
       {!campo.fixo && <button type="button" className="ed-botao" onClick={() => mudar([...itens, vazio(campo.campos)])}>+ Adicionar {campo.item.toLowerCase()}</button>}
     </div>
   );
 }
+
+type Selecao = { chave: string; caminho: string; imagem: string; emLinha: boolean; niveis: string[]; agora: Record<string, string | number>; caixa: { x: number; y: number; w: number; h: number } | null };
 
 export default function Editor({ inicial, temRascunho, versoes }: { inicial: Conteudo; temRascunho: boolean; versoes: { id: number; data: string }[] }) {
   const [c, setC] = useState(inicial);
@@ -120,6 +125,67 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
   const digitadoNaPrevia = useRef(new WeakSet<Conteudo>());
   const precisaRecarregar = useRef(false);
   const largura = celular ? 390 : 1280;
+  const [sel, setSel] = useState<Selecao | null>(null);
+  const formulario = useRef<HTMLDivElement>(null);
+  const atual = useRef(inicial);
+  atual.current = c;
+  const escolhido = useRef("");
+  escolhido.current = sel?.chave ?? "";
+  const enviar = (dados: object) => quadro.current?.contentWindow?.postMessage(dados, location.origin);
+  const enviarCSS = () => enviar({ tipo: "conq:css", css: temaCSS(atual.current.tema) + gerarCSS(atual.current.estilos) });
+
+  // Estilos aparecem na hora, sem recarregar a prévia.
+  useEffect(() => { enviarCSS(); }, [c.estilos, c.tema]);
+
+  // Abre e destaca no painel o campo do que foi clicado.
+  useEffect(() => {
+    const form = formulario.current;
+    if (!form) return;
+    form.querySelectorAll(".marcado").forEach((el) => el.classList.remove("marcado"));
+    if (!sel || sel.chave === "pagina") return;
+    const [tipo, rota = ""] = sel.chave.split(":");
+    let partes = (sel.caminho || sel.imagem || rota).split("#")[0].split(".");
+    let alvo: HTMLElement | null = null;
+    if (tipo === "secao" && !sel.caminho) alvo = form.querySelector(`[data-painel="${rota === "rodape" ? "geral" : rota}"]`);
+    for (; !alvo && partes.length > 1; partes = partes.slice(0, -1)) alvo = form.querySelector(`[data-campo="${partes.join(".")}"]`);
+    alvo ??= form.querySelector(`[data-chave="${partes[0]}"]`);
+    if (!alvo) return;
+    for (let el: HTMLElement | null = alvo; el && el !== form; el = el.parentElement) if (el instanceof HTMLDetailsElement) el.open = true;
+    alvo.classList.add("marcado");
+    alvo.closest(".ed-secao")?.classList.add("marcado");
+    form.scrollTo({ top: form.scrollTop + alvo.getBoundingClientRect().top - form.getBoundingClientRect().top - 90, behavior: "smooth" });
+  }, [sel?.chave, sel?.caminho, sel?.imagem]);
+
+  const semRecarregar = (mudanca: (c: Conteudo) => Conteudo) => setC((antes) => {
+    const novo = mudanca(antes);
+    digitadoNaPrevia.current.add(novo);
+    return novo;
+  });
+  const fecharMenu = () => { setSel(null); enviar({ tipo: "conq:fechar" }); };
+  const mudarEstilo = (prop: string, valor: string | number | undefined) => {
+    const chave = sel!.chave;
+    if (chave === "pagina") return semRecarregar((antes) => ({ ...antes, tema: { ...antes.tema, [prop]: valor } }));
+    semRecarregar((antes) => {
+      const estilo = { ...antes.estilos[chave] };
+      if (valor === undefined) delete estilo[prop];
+      else estilo[prop] = valor;
+      const estilos = { ...antes.estilos, [chave]: estilo };
+      if (!Object.keys(estilo).length) delete estilos[chave];
+      return { ...antes, estilos };
+    });
+    if (prop === "entrada") enviar({ tipo: "conq:animar", entrada: valor });
+  };
+  const limparEstilo = () => semRecarregar((antes) => {
+    const estilos = { ...antes.estilos };
+    delete estilos[sel!.chave];
+    return { ...antes, estilos };
+  });
+
+  // O menu encosta no lado oposto ao do item, para não cobrir o que está sendo editado.
+  const posicaoMenu = (): React.CSSProperties => {
+    const meio = sel?.caixa ? sel.caixa.x + sel.caixa.w / 2 : 0;
+    return { top: 8, maxHeight: "calc(100% - 16px)", [meio <= largura / 2 ? "right" : "left"]: 8 };
+  };
 
   const recarregar = () => {
     const janela = quadro.current?.contentWindow;
@@ -147,17 +213,22 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
 
   useEffect(() => {
     const receber = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.source !== quadro.current?.contentWindow || e.data?.tipo !== "conq:editar") return;
-      const { caminho, valor } = e.data;
-      // Imagem precisa recarregar a prévia; texto, não.
-      setC((atual) => {
-        const novo: Conteudo = gravar(atual, String(caminho), String(valor));
-        if (!String(valor).startsWith("http")) digitadoNaPrevia.current.add(novo);
-        return novo;
-      });
+      if (e.origin !== location.origin || e.source !== quadro.current?.contentWindow) return;
+      const d = e.data;
+      if (d?.tipo === "conq:selecao") setSel(d);
+      if (d?.tipo === "conq:pronta") {
+        enviarCSS();
+        if (escolhido.current) enviar({ tipo: "conq:selecionar", chave: escolhido.current });
+      }
+      if (d?.tipo === "conq:editar") semRecarregar((antes) => gravar(antes, String(d.caminho), String(d.valor)));
     };
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setSel(null);
     addEventListener("message", receber);
-    return () => removeEventListener("message", receber);
+    addEventListener("keydown", tecla);
+    return () => {
+      removeEventListener("message", receber);
+      removeEventListener("keydown", tecla);
+    };
   }, []);
 
   useEffect(() => {
@@ -185,26 +256,27 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     setC({ ...c, secoes });
   };
   const painel = (p: (typeof PAINEIS)[number]) => (
-    <Campos campos={p.campos} valor={(c as any)[p.chave]} mudar={(v) => setC((atual) => ({ ...atual, [p.chave]: v }))} />
+    <Campos campos={p.campos} base={p.chave} valor={(c as any)[p.chave]} mudar={(v) => setC((atual) => ({ ...atual, [p.chave]: v }))} />
   );
   const idsSecoes = new Set<string>(c.secoes.map((s) => s.id));
 
   return (
     <div className="ed">
       <div className="ed-barra">
-        <span role="status">{estado} · Na prévia, clique num texto ou numa foto para editar.</span>
+        <span role="status">{estado} · Na prévia, clique em qualquer item para editar.</span>
+        <button type="button" className="ed-botao" onClick={() => enviar({ tipo: "conq:selecionar", chave: "pagina" })}>Estilo da página</button>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
         <button type="button" className="ed-botao" onClick={() => confirm("Restaurar o padrão do site? Textos, cores, ordem, layouts e imagens voltam ao original no rascunho. O site só muda quando você publicar.") && setC(structuredClone(conteudoPadrao))}>Restaurar padrão</button>
         <button type="button" className="btn peq" onClick={aoPublicar}>Publicar</button>
       </div>
       <div className="ed-corpo">
-        <div className="ed-form">
+        <div className="ed-form" ref={formulario}>
           <h2>Página: ordem, visibilidade e layout</h2>
           {c.secoes.map((s, i) => {
             const info = SECOES_SITE[s.id as SecaoId];
             const p = PAINEIS.find((x) => x.id === s.id);
             return (
-              <details key={s.id} className="ed-secao card">
+              <details key={s.id} className="ed-secao card" data-painel={s.id} data-chave={p?.chave}>
                 <summary><b>{info.nome}</b>{!s.visivel && <em>oculta</em>}</summary>
                 <div className="ed-acoes">
                   <button type="button" className="ed-botao" disabled={i === 0} onClick={() => moverSecao(i, -1)}>↑ Subir</button>
@@ -220,7 +292,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
           })}
           <h2>Ajustes gerais</h2>
           {PAINEIS.filter((p) => !idsSecoes.has(p.id)).map((p) => (
-            <details key={p.id} className="ed-secao card"><summary><b>{p.nome}</b></summary>{painel(p)}</details>
+            <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>{painel(p)}</details>
           ))}
           <h2>Histórico</h2>
           <div className="ed-secao card">
@@ -241,6 +313,13 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
             <iframe ref={quadro} src="/admin/previa" title="Pré-visualização" style={{ width: largura, height: `${100 / escala}%`, transform: `scale(${escala})` }}
               onLoad={() => quadro.current?.contentWindow?.scrollTo({ top: rolagem.current, behavior: "instant" })} />
           </div>
+          {sel && (
+            <MenuEstilo key={sel.chave} chave={sel.chave} niveis={sel.niveis} imagem={sel.imagem} emLinha={sel.emLinha}
+              valores={sel.chave === "pagina" ? c.tema : c.estilos[sel.chave] ?? {}} agora={sel.agora} posicao={posicaoMenu()}
+              mudar={mudarEstilo} limpar={limparEstilo} fechar={fecharMenu}
+              trocarImagem={(url) => setC((antes) => gravar(antes, sel.imagem, url))}
+              selecionar={(chave) => enviar({ tipo: "conq:selecionar", chave })} />
+          )}
         </div>
       </div>
     </div>

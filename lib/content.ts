@@ -1,7 +1,10 @@
 // Conteúdo original do site. É o que aparece enquanto nada for publicado pelo editor.
 // Textos, taxas e faixas são PROVISÓRIOS até o cliente confirmar.
 
+import { limparEstilos, type Estilos } from "./estilos";
+
 export const conteudoPadrao = {
+  estilos: {} as Estilos,
   tema: { marca: "#c00008", texto: "#3d0306", fundo: "#f8f0f0", escuro: "#2a0103" },
   site: {
     titulo: "CONQ · Corretora de consórcio",
@@ -174,6 +177,8 @@ export function normalizar(dado: unknown): Conteudo {
   // Conteúdo salvo antes dos exemplos tem um único depoimento em branco. Lista vazia continua vazia.
   const [primeiro, ...outros] = c.depoimentos.textos;
   if (primeiro && !outros.length && !primeiro.texto && !primeiro.nome && !primeiro.detalhe) c.depoimentos = { ...c.depoimentos, textos: conteudoPadrao.depoimentos.textos };
+  // As chaves dos estilos são livres, então têm a própria limpeza.
+  c.estilos = limparEstilos((dado as Partial<Conteudo> | null)?.estilos);
   // Cada seção aparece exatamente uma vez, com um layout que existe.
   const vistas = new Set<string>();
   const secoes = [...c.secoes, ...conteudoPadrao.secoes].filter((s) => s.id in SECOES_SITE && !vistas.has(s.id) && vistas.add(s.id));

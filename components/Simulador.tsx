@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Conteudo } from "@/lib/content";
+import { marcas, type Estilos } from "@/lib/estilos";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
@@ -13,7 +14,8 @@ const faixas = (t: Config["imovel"]) => ({
   atalhos: t.atalhos.split(",").map(Number).filter((n) => n > 0),
 });
 
-export default function Simulador({ dados, editar }: { dados: Config; editar?: boolean }) {
+export default function Simulador({ dados, editar, estilos }: { dados: Config; editar?: boolean; estilos: Estilos }) {
+  const { est, ed } = marcas(estilos, !!editar);
   const cfg = {
     taxaAdm: dados.taxaAdm / 100,
     reducao: Math.max(1, dados.parcelaReduzida) / 100,
@@ -40,11 +42,11 @@ export default function Simulador({ dados, editar }: { dados: Config; editar?: b
   const reduzida = cheia * cfg.reducao;
 
   return (
-    <div className="simul card" id="simulador" data-track="simulador">
+    <div className="simul card" id="simulador" data-track="simulador" {...est("cartao:simulador")}>
       <div className="simul-topo">
         <div>
           <span className="rotulo">Simulador</span>
-          <h3 data-ed={editar ? "simulador.titulo" : undefined}>{dados.titulo}</h3>
+          <h3 {...ed("simulador.titulo")}>{dados.titulo}</h3>
         </div>
         <div className="abas">
           {(["imovel", "carro"] as const).map((t) => (
@@ -88,7 +90,7 @@ export default function Simulador({ dados, editar }: { dados: Config; editar?: b
             <div><dt>Taxa de administração</dt><dd>{Math.round(cfg.taxaAdm * 100)}%</dd></div>
           </dl>
           <p>Estimativa. O valor final vem na proposta do consultor.</p>
-          <Link className="btn" href="/diagnostico">Falar com um consultor</Link>
+          <Link className="btn" href="/diagnostico" {...est("botao:simulador")}>Falar com um consultor</Link>
         </aside>
       </div>
     </div>

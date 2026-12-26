@@ -19,7 +19,12 @@ export default function Efeitos() {
         relogios.push(setTimeout(() => target.classList.remove("surge", "visto"), 1700));
       }
     }, { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll<HTMLElement>(SURGEM).forEach((el) => {
+    // O editor pode trocar ou desligar a animação de um elemento (variável --entrada).
+    const alvos = new Set([...document.querySelectorAll<HTMLElement>(SURGEM), ...document.querySelectorAll<HTMLElement>('[data-est^="cartao:"], [data-est^="foto:"]')]);
+    alvos.forEach((el) => {
+      const entrada = getComputedStyle(el).getPropertyValue("--entrada").trim();
+      if (entrada === "nenhuma" || (!entrada && !el.matches(SURGEM))) return;
+      if (entrada) el.dataset.entrada = entrada;
       if (el.getBoundingClientRect().top < innerHeight) return;
       const posicao = Array.from(el.parentElement!.children).indexOf(el);
       if (el.matches(".trio > *, .videos > *, .falas > *, .produtos > *")) el.style.setProperty("--atraso", `${posicao * 110}ms`);
