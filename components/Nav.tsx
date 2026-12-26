@@ -25,6 +25,10 @@ export default function Nav({ logo, itens, botao, simular, editar, estilos }: Pr
       <div className="nav-menu" id="menu">
         <nav>{itens.map(([t, h, caminho]) => <a key={h} href={h} onClick={fechar} {...ed(caminho)}>{t}</a>)}</nav>
         <div className="nav-acoes">
+          <Link href="/admin" prefetch={false} className="nav-admin">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0" /></svg>
+            Admin
+          </Link>
           {simular && <a href="#simulador" className="nav-simular">Simular</a>}
           <Link href="/diagnostico" className="btn peq" {...est("botao:menu")}>{editar || estilos["texto:menu.botao"] ? createElement("ed-t", ed("menu.botao"), botao) : botao}</Link>
         </div>
