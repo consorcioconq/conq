@@ -5,7 +5,8 @@ import { exigirAdmin } from "@/lib/supabase-sessao";
 
 export type Resposta = { ok?: string; erro?: string };
 
-const atualizar = () => { revalidatePath("/admin/cartas"); revalidatePath("/lp"); };
+const atualizar = () => { revalidatePath("/admin/cartas"); revalidatePath("/lp");
+  revalidatePath("/contempladas"); };
 
 // Código repetido atualiza a carta que já existe, sem mexer na situação dela.
 async function gravar(novas: NovaCarta[]): Promise<Resposta> {

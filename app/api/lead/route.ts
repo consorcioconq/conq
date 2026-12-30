@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   );
   const contato = { nome, telefone: "55" + telefone, origem, consentimento_em: new Date().toISOString() };
   if (simulacao) return gravarSimulacao(simulacao, contato);
-  if (corpo.carta) return gravarPedidoDeCarta(texto(corpo.carta, 40), contato);
+  if (corpo.carta) return gravarPedidoDeCarta(texto(corpo.carta, 40), corpo.recursos, contato);
 
   // Só aceita opções que existem, para as perguntas que valem neste caminho.
   const recebidas: Respostas = corpo.respostas ?? {};
@@ -60,7 +60,11 @@ async function gravar(lead: Record<string, unknown>) {
 }
 
 // Os dados da carta vêm do banco: do visitante só se aceita qual foi escolhida.
-async function gravarPedidoDeCarta(id: string, contato: Record<string, unknown>) {
+// Informado pelo visitante: entra no lead só quando é um número plausível.
+const proprios = (v: unknown): Record<string, string> =>
+  typeof v === "number" && v > 0 && v < 1e8 ? { "Recursos próprios": v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }) } : {};
+
+async function gravarPedidoDeCarta(id: string, recursos: unknown, contato: Record<string, unknown>) {
   const { data } = await banco().from("cartas").select("*").eq("id", id).eq("status", "disponivel").maybeSingle();
   if (!data) return erro("Essa carta não está mais disponível. Escolha outra.");
   const c = data as Carta;
@@ -73,6 +77,7 @@ async function gravarPedidoDeCarta(id: string, contato: Record<string, unknown>)
       Entrada: c.entrada === null ? "Sob consulta" : reais(Number(c.entrada)),
       Parcelas: `${c.parcelas}x ${reais(Number(c.parcela))}`,
       Administradora: c.administradora || "-",
+      ...proprios(recursos),
     },
   });
   return falha ?? Response.json({ ok: true });
@@ -99,6 +104,7 @@ async function gravarSimulacao(s: Record<string, unknown>, contato: Record<strin
       Prazo: `${prazo} meses`,
       "Parcela até a contemplação": brl(r.reduzida),
       "Parcela depois": brl(r.cheia),
+      ...proprios(s.recursos),
     },
   });
   return falha ?? Response.json({ ok: true });

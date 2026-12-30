@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import Sugestoes from "./Sugestoes";
 import { SITUACOES, TIPOS, type Carta } from "@/lib/cartas";
 import { editarCarta, type Resposta } from "./acoes";
 
@@ -33,7 +34,7 @@ export default function FormCarta({ carta, aoSalvar }: { carta: Carta; aoSalvar?
         <label>Entrada (R$)<input {...campo("entrada")} inputMode="decimal" placeholder="Vazio: sob consulta" /></label>
         <label>Nº de parcelas<input {...campo("parcelas")} inputMode="numeric" /></label>
         <label>Valor da parcela (R$)<input {...campo("parcela")} inputMode="decimal" /></label>
-        <label>Administradora<input {...campo("administradora")} /></label>
+        <label>Administradora<input {...campo("administradora")} list="administradoras" /><Sugestoes /></label>
         <label>Código<input {...campo("codigo")} /></label>
         <button disabled={salvando}>{salvando ? "Salvando..." : "Salvar carta"}</button>
       </form>

@@ -31,6 +31,8 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
   const { data, error } = await sb.rpc("painel_metricas", { dias });
   if (error) throw new Error(error.message);
   const m = data as Metricas;
+  const porPagina = (await sb.rpc("painel_paginas", { dias })).data as { pagina: string; visitas: number; leads: number }[] | null;
+  const NOMES: Record<string, string> = { "/": "Site", "/lp": "Landing page", "/contempladas": "Cartas contempladas" };
 
   const ordenar = (itens: Item[], ordem: string[], nomes: Record<string, string>) =>
     ordem.map((k) => ({ rotulo: nomes[k] ?? k, total: itens.find((i) => i.rotulo === k)?.total ?? 0 }));
@@ -53,6 +55,16 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
       </nav>
       <div className="numeros">{numeros.map(([r, v]) => <div className="card" key={r}><small>{r}</small><strong>{v}</strong></div>)}</div>
       <div className="grade">
+        {porPagina && (
+          <section className="painel card larga">
+            <h2>Qual página rende mais</h2>
+            <table className="comparar">
+              <thead><tr><th>Página de entrada</th><th>Visitas</th><th>Leads</th><th>Conversão</th></tr></thead>
+              <tbody>{porPagina.map((x) => <tr key={x.pagina}><td>{NOMES[x.pagina] ?? x.pagina}</td><td>{x.visitas}</td><td>{x.leads}</td><td>{x.visitas ? `${((x.leads / x.visitas) * 100).toFixed(1)}%` : "-"}</td></tr>)}</tbody>
+            </table>
+            <p>A visita e o lead contam para a página por onde a pessoa chegou.</p>
+          </section>
+        )}
         <section className="painel card larga">
           <h2>Visitas por dia</h2>
           {m.por_dia.length ? <div className="dias">{m.por_dia.map((d) => <i key={d.rotulo} style={{ height: `${(d.total / maiorDia) * 100}%` }} title={`${d.rotulo.split("-").reverse().join("/")}: ${d.total}`} />)}</div> : <p>Ainda sem dados.</p>}

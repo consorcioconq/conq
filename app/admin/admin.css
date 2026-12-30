@@ -1,5 +1,5 @@
 .adm { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
-.adm-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-bottom: 26px; font-weight: 600; font-size: .9rem; }
+.adm-topo { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 8px; margin-bottom: 26px; font-weight: 600; font-size: .86rem; }
 .adm-topo form { margin-left: auto; }
 .adm h1 { font-size: 1.7rem; }
 .adm h2 { font-size: 1rem; margin: 0 0 14px; }
@@ -133,3 +133,7 @@
 .cartas-forms.uma { display: block; margin-block: 10px 0; }
 .ed-form .cartas-forms button { margin-top: 0; }
 article.lead:target { outline: 2px solid var(--red); }
+.ed-botao.ed-opcao[aria-pressed="true"] { color: #fff; background: var(--red); border-color: var(--red); }
+.comparar { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.comparar th, .comparar td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+.comparar td:not(:first-child), .comparar th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }

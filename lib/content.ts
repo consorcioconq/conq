@@ -159,17 +159,38 @@ export const conteudoPadrao = {
     // Fotos dos dois botões do simulador; vazio mostra só o ícone.
     escolhaImovel: { imagem: "/imagens%20modelo%20site/escolha-imovel.webp" },
     escolhaCarro: { imagem: "/imagens%20modelo%20site/escolha-carro.webp" },
-    abas: { simular: "Simular", como: "Como funciona", cartas: "Contempladas", video: "Vídeo", duvidas: "Dúvidas" },
-    mostrar: { passos: true, comparacao: true, cartas: true, instagram: true },
+    abas: { simular: "Simular", como: "Como funciona", cartas: "Contempladas", video: "Exemplo", duvidas: "Dúvidas" },
+    mostrar: { passos: true, comparacao: true, cartas: true, instagram: true, recursos: true },
     cartasTitulo: "Crédito já contemplado.",
     cartasDestaque: "contemplado",
     cartasBotao: "Quero essa",
+    cartasMais: "Mais opções de cartas",
     cartasNota: "Disponibilidade confirmada pelo consultor. A transferência da cota depende de análise e aprovação da administradora.",
-    video: { titulo: "Entenda antes de decidir.", destaque: "decidir", texto: "Veja por que quem planeja nem sempre compra à vista.", link: "https://www.instagram.com/reel/DhahSrzB9oa/", capa: "", pontos: [{ texto: "Sem juros, com taxa de administração" }, { texto: "Sem entrada obrigatória" }, { texto: "Contemplação por sorteio ou lance" }] },
+    // Animação "duas formas de comprar a mesma casa", opcional na aba Vídeo.
+    animacao: {
+      cenas: [
+        { titulo: "A mesma casa", texto: "Duas formas de chegar até ela." },
+        { titulo: "À vista", texto: "Você recebe a casa agora, mas o dinheiro sai todo de uma vez." },
+        { titulo: "No consórcio", texto: "Sai a parcela, mês a mês. A casa vem quando você for contemplado." },
+        { titulo: "A conta completa", texto: "No total o consórcio custa mais, por causa da taxa. Em troca, a reserva não sai de uma vez." },
+      ],
+    },
+    video: { exibir: "card", formato: "vertical", titulo: "Entenda antes de decidir.", destaque: "decidir", texto: "Veja por que quem planeja nem sempre compra à vista.", link: "https://www.instagram.com/reel/DhahSrzB9oa/", capa: "", pontos: [{ texto: "Sem juros, com taxa de administração" }, { texto: "Sem entrada obrigatória" }, { texto: "Contemplação por sorteio ou lance" }] },
     // Conta mostrada ao lado do vídeo; usa taxa e prazo do simulador.
-    exemplo: { titulo: "A casa do vídeo no consórcio", valor: 500000, botao: "Simular esse valor", nota: "Estimativa. Crédito e parcelas podem ter correção anual, conforme o contrato." },
+    exemplo: { titulo: "Uma casa no consórcio", valor: 500000, botao: "Simular esse valor", nota: "Estimativa. Crédito e parcelas podem ter correção anual, conforme o contrato." },
     instagram: { usuario: "conqconsorcio", botao: "Seguir no Instagram", link: "", imagem: "" },
     whatsapp: { link: "", imagem: "" },
+    rolagem: false,
+    // Opção do simulador para quem já tem um valor: cruza com as cartas cadastradas.
+    recursos: {
+      rotulo: "Tenho recursos próprios",
+      campo: "Quanto você tem disponível?",
+      analisando: "Analisando o seu perfil...",
+      achou: "Existe uma cota para o seu perfil!",
+      achouTexto: "Com alta probabilidade de aprovação.",
+      botao: "Quero ver essa carta",
+      nada: "Ainda não há uma cota pronta para esse valor. Um consultor pode buscar uma para você.",
+    },
     passosTitulo: "Do clique à conquista.",
     passosDestaque: "conquista",
     passos: [
@@ -196,6 +217,62 @@ export const conteudoPadrao = {
       { pergunta: "Quando recebo o crédito?", resposta: "Na contemplação, por sorteio ou lance. Não existe data garantida." },
       { pergunta: "O que é lance?", resposta: "É uma oferta para tentar antecipar a contemplação. Dar um lance não garante que você será contemplado." },
       { pergunta: "A simulação tem custo?", resposta: "Não. Simular e conversar com o consultor não custa nada." },
+    ],
+  },
+  // Página própria das cartas contempladas (/contempladas).
+  contempladas: {
+    abaTitulo: "Cartas contempladas · CONQ",
+    // Logos além dos que acompanham o sistema; o nome precisa aparecer na administradora da carta.
+    administradoras: [{ nome: "Porto Seguro", imagem: "" }],
+    selo: "Crédito já liberado",
+    titulo: "Cartas contempladas para comprar sem esperar sorteio.",
+    destaque: "sem esperar",
+    texto: "Escolha um crédito já contemplado e fale com um consultor. A CONQ acompanha a transferência junto à administradora.",
+    fundo: { imagem: "/imagens%20modelo%20site/fundo-padrao.webp" },
+    buscaTitulo: "Encontre a sua carta",
+    buscaBotao: "Ver cartas",
+    vantagens: [
+      { titulo: "Sem juros de financiamento", texto: "Há taxa de administração e encargos do contrato" },
+      { titulo: "Crédito já contemplado", texto: "Sem depender de sorteio ou lance" },
+      { titulo: "Transferência oficial", texto: "Feita pela própria administradora" },
+    ],
+    sobreTitulo: "O que é uma carta contemplada?",
+    sobreDestaque: "contemplada",
+    sobreTexto: "É uma cota de consórcio que já ganhou o direito ao crédito. Quem tem a cota passa ela para você, que assume as parcelas que faltam.",
+    sobre: [
+      { titulo: "O crédito já existe", texto: "A cota foi contemplada por sorteio ou lance antes de chegar até você." },
+      { titulo: "Você assume a cota", texto: "Paga a entrada combinada e segue com as parcelas restantes." },
+      { titulo: "Compra negociando", texto: "Com o crédito aprovado, você negocia o bem como quem paga à vista." },
+    ],
+    cartasTitulo: "Cartas disponíveis agora.",
+    cartasDestaque: "agora",
+    cartasTexto: "Filtre pelo que cabe no seu bolso. O consultor confirma a disponibilidade antes de qualquer pagamento.",
+    botaoCarta: "Tenho interesse",
+    nota: "Valores sujeitos a alteração e disponibilidade. A transferência da cota depende de análise e aprovação da administradora.",
+    comparaTitulo: "Carta contemplada ou financiamento?",
+    comparaDestaque: "financiamento",
+    compara: [
+      { item: "Juros", carta: "Não há juros; há taxa de administração e encargos", financiamento: "Juros durante todo o contrato" },
+      { item: "Para começar", carta: "Entrada da carta, paga a quem transfere a cota", financiamento: "Entrada para o vendedor do bem" },
+      { item: "Aprovação", carta: "Análise da administradora", financiamento: "Análise do banco" },
+      { item: "Parcelas", carta: "As que restam na cota, com possível correção anual", financiamento: "Definidas na contratação" },
+    ],
+    passosTitulo: "Como funciona a transferência.",
+    passosDestaque: "transferência",
+    passosTexto: "Quatro etapas, com um consultor ao seu lado.",
+    passos: [
+      { titulo: "Escolha a carta", texto: "Diga qual crédito e parcela fazem sentido para você." },
+      { titulo: "Envie os documentos", texto: "A administradora analisa o seu cadastro." },
+      { titulo: "Assine a transferência", texto: "A cota passa oficialmente para o seu nome." },
+      { titulo: "Use o crédito", texto: "Depois de aprovado o bem, a administradora libera o pagamento." },
+    ],
+    duvidasTitulo: "Dúvidas sobre cartas contempladas.",
+    duvidasDestaque: "Dúvidas",
+    duvidas: [
+      { pergunta: "Posso usar a carta em qualquer bem?", resposta: "O uso segue o tipo da cota (imóvel ou veículo) e as regras do contrato da administradora." },
+      { pergunta: "A aprovação é garantida?", resposta: "Não. A administradora analisa o seu cadastro e a sua capacidade de pagamento antes de transferir a cota." },
+      { pergunta: "O que é a entrada?", resposta: "É o valor pago a quem está passando a cota, além das parcelas que ainda faltam." },
+      { pergunta: "Quando pago a entrada?", resposta: "Só depois de conferir a carta e as condições com o consultor. Desconfie de quem pede pagamento antes disso." },
     ],
   },
   privacidade: [
@@ -246,6 +323,11 @@ export function normalizar(dado: unknown): Conteudo {
   // Conteúdo salvo antes dos exemplos tem um único depoimento em branco. Lista vazia continua vazia.
   const [primeiro, ...outros] = c.depoimentos.textos;
   if (primeiro && !outros.length && !primeiro.texto && !primeiro.nome && !primeiro.detalhe) c.depoimentos = { ...c.depoimentos, textos: conteudoPadrao.depoimentos.textos };
+  // A aba tinha um vídeo: sem ele, os nomes padrão antigos deixam de fazer sentido.
+  if (c.lp.video.exibir === "card") {
+    if (c.lp.abas.video === "Vídeo") c.lp.abas = { ...c.lp.abas, video: conteudoPadrao.lp.abas.video };
+    if (c.lp.exemplo.titulo === "A casa do vídeo no consórcio") c.lp.exemplo = { ...c.lp.exemplo, titulo: conteudoPadrao.lp.exemplo.titulo };
+  }
   // As chaves dos estilos são livres, então têm a própria limpeza.
   c.estilos = limparEstilos((dado as Partial<Conteudo> | null)?.estilos);
   // Cada seção aparece exatamente uma vez, com um layout que existe.

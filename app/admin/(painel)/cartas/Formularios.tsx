@@ -1,4 +1,5 @@
 "use client";
+import Sugestoes from "./Sugestoes";
 import { useActionState, useEffect, useState } from "react";
 import { cadastrar, importar } from "./acoes";
 
@@ -22,7 +23,7 @@ export default function Formularios({ aoSalvar }: { aoSalvar?: () => void }) {
           <label>Entrada (R$)<input name="entrada" inputMode="decimal" placeholder="Vazio: sob consulta" /></label>
           <label>Nº de parcelas<input name="parcelas" inputMode="numeric" required /></label>
           <label>Valor da parcela (R$)<input name="parcela" inputMode="decimal" required /></label>
-          <label>Administradora<input name="administradora" /></label>
+          <label>Administradora<input name="administradora" list="administradoras" /></label><Sugestoes />
           <label>Código<input name="codigo" /></label>
           <button disabled={salvando}>{salvando ? "Salvando..." : "Cadastrar"}</button>
         </form>

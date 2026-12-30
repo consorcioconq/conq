@@ -49,6 +49,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
               {l.carta_max && <div><dt>Carta estimada</dt><dd>{Number(l.carta_max).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd></div>}
               {l.motivo && <div><dt>Motivo</dt><dd>{l.motivo}</dd></div>}
               {l.alertas.length > 0 && <div><dt>Alertas</dt><dd>{l.alertas.join(", ")}</dd></div>}
+              {l.origem.entrada && <div><dt>Chegou pela página</dt><dd>{l.origem.entrada}</dd></div>}
               <div><dt>Origem</dt><dd>{l.origem.utm_source || l.origem.referrer || "direto"}{l.origem.utm_campaign ? ` · ${l.origem.utm_campaign}` : ""}</dd></div>
             </dl>
           </details>

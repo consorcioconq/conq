@@ -115,6 +115,7 @@ function Campos({ campos, valor, mudar, base }: { campos: Campo[]; valor: any; m
     if (c.tipo === "grupo") return <details key={c.chave} className="ed-grupo" data-campo={end}><summary>{c.rotulo}</summary><Campos campos={c.campos} valor={v} mudar={set} base={end} /></details>;
     if (c.tipo === "lista") return <Lista key={c.chave} campo={c} itens={v} mudar={set} base={end} />;
     if (c.tipo === "simnao") return <label key={c.chave} data-campo={end} className="ed-campo ed-marcar"><input type="checkbox" checked={v} onChange={(e) => set(e.target.checked)} /> {c.rotulo}</label>;
+    if (c.tipo === "opcao") return <label key={c.chave} data-campo={end} className="ed-campo"><span>{c.rotulo}</span><select value={v} onChange={(e) => set(e.target.value)}>{c.opcoes.map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>;
     // O envio demora: grava sobre o item como estiver quando terminar.
     if (c.tipo === "video") return <div key={c.chave} data-campo={end}><Video rotulo={c.rotulo} valor={v} mudar={(link, capa) => mudar((antes: any) => ({ ...antes, [c.chave]: link, capa: antes.capa || capa || "" }))} /></div>;
     if (c.tipo === "imagem") return <div key={c.chave} data-campo={end}><Imagem rotulo={c.rotulo} valor={v} mudar={set} /></div>;
@@ -355,7 +356,17 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
       <div className="ed-corpo">
         <div className="ed-form" ref={formulario}>
           {naLp && <>
+            <h2>Forma de exibição</h2>
+            <div className="ed-secao card">
+              <div className="ed-acoes">
+                {([[false, "Tela fixa com abas"], [true, "Página com rolagem"]] as const).map(([v, nome]) => (
+                  <button key={nome} type="button" className="ed-botao ed-opcao" aria-pressed={c.lp.rolagem === v} onClick={() => setC((antes) => (antes.lp.rolagem === v ? antes : { ...antes, lp: { ...antes.lp, rolagem: v } }))}>{nome}</button>
+                ))}
+              </div>
+              <p className="ed-dica"><a href="/admin/previa?pagina=lp&ver=1" target="_blank" rel="noopener">Testar o rascunho como visitante</a>. No site, a troca vale depois de Publicar.</p>
+            </div>
             <h2>Cartas contempladas</h2>
+            <p className="ed-dica">A página completa fica em <a href="/contempladas" target="_blank" rel="noopener">/contempladas</a>; os textos dela estão em "Página de contempladas". <a href="/admin/previa?pagina=contempladas" target="_blank" rel="noopener">Ver o rascunho</a> ou <a href="/admin/previa?pagina=contempladas&demo=1" target="_blank" rel="noopener">ver demonstração com logos de bancos</a>.</p>
             <div ref={areaCartas}>
               {carta && (
                 <div className="ed-secao card marcado">
@@ -392,7 +403,7 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
             );
           })}
           <h2>{naLp ? "Textos e opções" : "Ajustes gerais"}</h2>
-          {PAINEIS.filter((p) => !idsSecoes.has(p.id) && (!naLp || ["lp", "whatsapp", "privacidade"].includes(p.id))).map((p) => (
+          {PAINEIS.filter((p) => !idsSecoes.has(p.id) && (!naLp || ["lp", "contempladas", "whatsapp", "privacidade"].includes(p.id))).map((p) => (
             <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>
               {p.id === "whatsapp" && (
                 <p className="ed-dica" role="status">
