@@ -111,7 +111,9 @@ function Tela({ c, cartas = [], editar = false, fixa, rotulo }: Props & { fixa?:
 
   // Reel do Instagram vira o player oficial incorporado; arquivo enviado toca direto.
   const reel = lp.video.link.match(/instagram\.com\/(?:[\w.]+\/)?(reel|p|tv)\/([\w-]+)/);
-  const insta = lp.mostrar.instagram ? lp.instagram.usuario.replace(/[^\w.]/g, "") : "";
+  // Aceita "@pagina", "pagina" ou o endereço do perfil.
+  const perfil = lp.instagram.usuario.trim().replace(/^.*instagram\.com\//i, "").split(/[/?#]/)[0].replace(/[^\w.]/g, "");
+  const insta = lp.mostrar.instagram ? lp.instagram.link || (perfil && `https://www.instagram.com/${perfil}/`) : "";
   const zap = linkWhatsApp(c.site.whatsapp, c.site.whatsappMensagem);
   const abas = abasDe({ c, cartas, editar });
   // Cada aba pode ter a sua foto da modelo.
@@ -144,8 +146,8 @@ function Tela({ c, cartas = [], editar = false, fixa, rotulo }: Props & { fixa?:
         </nav>
         <div className="lpu-contatos">
           {insta && (
-            <a className="lpu-insta" href={`https://www.instagram.com/${insta}/`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${insta}`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>
+            <a className="lpu-insta" href={insta} target="_blank" rel="noopener noreferrer" aria-label={lp.instagram.botao || "Instagram"} {...est("botao:lp.instagram")}>
+              {lp.instagram.imagem ? <img src={lp.instagram.imagem} alt="" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>}
               <span>{T("lp.instagram.botao", lp.instagram.botao)}</span>
             </a>
           )}
@@ -254,7 +256,7 @@ function Tela({ c, cartas = [], editar = false, fixa, rotulo }: Props & { fixa?:
           </footer>
         </div>
       </main>
-      <WhatsApp numero={c.site.whatsapp} mensagem={c.site.whatsappMensagem} marca={est("botao:whatsapp")} />
+      <WhatsApp numero={c.site.whatsapp} mensagem={c.site.whatsappMensagem} marca={est("botao:whatsapp")} destino={lp.whatsapp.link} imagem={lp.whatsapp.imagem} />
     </div>
   );
 }

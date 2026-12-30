@@ -1077,6 +1077,10 @@ form.rapido-tela .erro:empty { display: none; }
   .lpu:has(.whats) .lpu-rodape { padding-inline: 58px; }
   .lpu.na-previa::before { right: auto; }
 }
+/* Imagem própria nos botões, no lugar do ícone. */
+.whats img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.lpu-insta img { width: 22px; height: 22px; object-fit: cover; border-radius: 50%; }
+.lpu.na-previa [data-carta] { cursor: pointer; }
 /* Tela bem estreita: a foto sai dos botões de Imóvel e Carro para o nome caber. */
 @media (max-width: 340px) { .escolhas img { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rapido-resultado::after { animation: none; } .escolhas i, .lpu-verso { display: none; } .lpu-lado, .lpu-vira, .lpu-fundo, .lpu-chamada h1, .lpu-painel, .rapido-tela, .rapido-ok { animation: none; } }

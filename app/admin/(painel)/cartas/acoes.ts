@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { lerCarta, SITUACOES, type NovaCarta } from "@/lib/cartas";
+import { lerCarta, SITUACOES, type Carta, type NovaCarta } from "@/lib/cartas";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 
 export type Resposta = { ok?: string; erro?: string };
@@ -41,6 +41,22 @@ export async function importar(_: Resposta, form: FormData): Promise<Resposta> {
   const erradas = lidas.filter((x) => !x.carta).map((x) => x.n);
   if (erradas.length) return { erro: `Confira a(s) linha(s) ${erradas.slice(0, 10).join(", ")}. Nada foi salvo.` };
   return gravar(lidas.map((x) => x.carta!));
+}
+
+export async function buscarCarta(id: string) {
+  const { sb } = await exigirAdmin();
+  const { data } = await sb.from("cartas").select("*").eq("id", id).maybeSingle();
+  return data as Carta | null;
+}
+
+export async function editarCarta(id: string, campos: Record<string, string>): Promise<Resposta> {
+  const { sb } = await exigirAdmin();
+  const carta = lerCarta(["tipo", "credito", "entrada", "parcelas", "parcela", "administradora", "codigo"].map((k) => String(campos[k] ?? "")));
+  if (!carta || !Object.hasOwn(SITUACOES, campos.status)) return { erro: "Preencha crédito, número de parcelas e valor da parcela." };
+  const { error } = await sb.from("cartas").update({ ...carta, status: campos.status }).eq("id", id);
+  if (error) return { erro: error.code === "23505" ? "Já existe outra carta com esse código." : "Não foi possível salvar. Tente de novo." };
+  atualizar();
+  return { ok: "Carta salva." };
 }
 
 export async function mudarSituacao(form: FormData) {

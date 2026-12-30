@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Formularios from "@/app/admin/(painel)/cartas/Formularios";
+import FormCarta from "@/app/admin/(painel)/cartas/FormCarta";
+import { buscarCarta } from "@/app/admin/(painel)/cartas/acoes";
+import type { Carta } from "@/lib/cartas";
 import { buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
 import { enviarImagem } from "@/lib/enviar-imagem";
@@ -170,6 +173,10 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
   const precisaRecarregar = useRef(false);
   const largura = celular ? 390 : 1280;
   const [sel, setSel] = useState<Selecao | null>(null);
+  const [carta, setCarta] = useState<Carta | null>(null);
+  const areaCartas = useRef<HTMLDivElement>(null);
+  // A carta clicada na prévia aparece no alto do painel, já aberta.
+  useEffect(() => { if (carta) areaCartas.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, [carta?.id]);
   const formulario = useRef<HTMLDivElement>(null);
   const atual = useRef(inicial);
   atual.current = c;
@@ -188,7 +195,9 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
     form.querySelectorAll(".marcado").forEach((el) => el.classList.remove("marcado"));
     if (!sel || sel.chave === "pagina") return;
     const [tipo, rota = ""] = sel.chave.split(":");
-    let partes = (sel.chave === "botao:whatsapp" ? "site.whatsapp" : sel.caminho || sel.imagem || rota).split("#")[0].split(".");
+    // Na landing page, clicar num botão abre o grupo dele, com texto, destino e imagem.
+    const botao = sel.chave === "botao:whatsapp" ? (naLp ? "lp.whatsapp" : "site.whatsapp") : sel.chave === "botao:lp.instagram" ? "lp.instagram" : "";
+    let partes = (botao || sel.caminho || sel.imagem || rota).split("#")[0].split(".");
     let alvo: HTMLElement | null = null;
     if (tipo === "secao" && !sel.caminho) alvo = form.querySelector(`[data-painel="${rota === "rodape" ? "geral" : rota}"]`);
     for (; !alvo && partes.length > 1; partes = partes.slice(0, -1)) alvo = form.querySelector(`[data-campo="${partes.join(".")}"]`);
@@ -291,6 +300,7 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
         enviarCSS();
         if (escolhido.current) enviar({ tipo: "conq:selecionar", chave: escolhido.current });
       }
+      if (d?.tipo === "conq:carta") buscarCarta(String(d.id)).then(setCarta);
       if (d?.tipo === "conq:editar") semRecarregar((antes) => gravar(antes, String(d.caminho), String(d.valor)));
     };
     const tecla = (e: KeyboardEvent) => e.key === "Escape" && setSel(null);
@@ -346,6 +356,15 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
         <div className="ed-form" ref={formulario}>
           {naLp && <>
             <h2>Cartas contempladas</h2>
+            <div ref={areaCartas}>
+              {carta && (
+                <div className="ed-secao card marcado">
+                  <div className="ed-acoes"><b>Carta clicada</b><button type="button" className="ed-botao" onClick={() => setCarta(null)}>Fechar</button></div>
+                  <FormCarta key={carta.id} carta={carta} aoSalvar={recarregar} />
+                  <p className="ed-dica"><a href={`/admin/cartas#c-${carta.id}`} target="_blank" rel="noopener">Abrir na tela Cartas</a></p>
+                </div>
+              )}
+            </div>
             <details className="ed-secao card">
               <summary><b>Adicionar cartas</b></summary>
               <p className="ed-dica">Cartas entram no ar na hora, sem precisar de Publicar.</p>

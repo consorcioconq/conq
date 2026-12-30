@@ -130,3 +130,6 @@
 .config p:empty { display: none; }
 .ed-form .cartas-forms { grid-template-columns: minmax(0, 1fr); margin-block: 10px; }
 .ed-form .cartas-forms .painel { box-shadow: none; border: 1px solid var(--line); padding: 14px; }
+.cartas-forms.uma { display: block; margin-block: 10px 0; }
+.ed-form .cartas-forms button { margin-top: 0; }
+article.lead:target { outline: 2px solid var(--red); }

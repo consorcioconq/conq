@@ -63,7 +63,7 @@ export default function Cartas({ virar, cartas, lp, whatsapp, estilos, editar }:
         <ul ref={trilho} className={girar ? "virando" : undefined} data-track="cartas-lp" onScroll={esfumar}>
           {vistas.map((c, i) => (
             <li key={c.id} style={{ "--d": `${Math.min(i, 5) * (girar ? 0.18 : 0.08)}s` } as React.CSSProperties}>
-              <div className="carta-frente" {...est("cartao:lp.carta")}>
+              <div className="carta-frente" data-carta={editar ? c.id : undefined} {...est("cartao:lp.carta")}>
               <span className="carta-tipo"><Icone nome={c.tipo === "imovel" ? "casa" : "carro"} />{TIPOS[c.tipo]}</span>
               <small>Crédito</small>
               <strong>{reais(c.credito)}</strong>

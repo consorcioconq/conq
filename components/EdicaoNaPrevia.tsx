@@ -131,6 +131,9 @@ export default function EdicaoNaPrevia() {
       const alvo = e.target as HTMLElement;
       // Nada navega para fora da prévia.
       if (alvo.closest("a")) e.preventDefault();
+      // Clicar numa carta abre a edição dela no painel ao lado.
+      const carta = alvo.closest<HTMLElement>("[data-carta]");
+      if (carta && e.type === "click") enviar({ tipo: "conq:carta", id: carta.dataset.carta });
       const texto = alvo.closest<HTMLElement>("[data-ed]");
       // Abas e menu: um clique funciona como no site, dois cliques editam.
       if (alvo.closest("button, input")) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { reais, SITUACOES, TIPOS, type Carta } from "@/lib/cartas";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 import { excluir, mudarSituacao } from "./acoes";
+import FormCarta from "./FormCarta";
 import Formularios from "./Formularios";
 
 export default async function PaginaCartas({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -24,7 +25,7 @@ export default async function PaginaCartas({ searchParams }: { searchParams: Pro
       </nav>
       {!cartas.length && <p>Nenhuma carta por aqui ainda.</p>}
       {cartas.map((c) => (
-        <article className="lead card" key={c.id}>
+        <article className="lead card" key={c.id} id={`c-${c.id}`}>
           <div className="lead-topo">
             <span className={`etiqueta ${c.status === "disponivel" ? "a" : ""}`}>{SITUACOES[c.status]}</span>
             <b>{TIPOS[c.tipo]} · {reais(Number(c.credito))}</b>
@@ -39,6 +40,10 @@ export default async function PaginaCartas({ searchParams }: { searchParams: Pro
               <button>Salvar</button>
             </form>
           </div>
+          <details>
+            <summary>Editar</summary>
+            <FormCarta key={JSON.stringify(c)} carta={c} />
+          </details>
           {/* Excluir pede dois cliques. */}
           <details>
             <summary>Excluir</summary>

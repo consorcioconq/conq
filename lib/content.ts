@@ -168,7 +168,8 @@ export const conteudoPadrao = {
     video: { titulo: "Entenda antes de decidir.", destaque: "decidir", texto: "Veja por que quem planeja nem sempre compra à vista.", link: "https://www.instagram.com/reel/DhahSrzB9oa/", capa: "", pontos: [{ texto: "Sem juros, com taxa de administração" }, { texto: "Sem entrada obrigatória" }, { texto: "Contemplação por sorteio ou lance" }] },
     // Conta mostrada ao lado do vídeo; usa taxa e prazo do simulador.
     exemplo: { titulo: "A casa do vídeo no consórcio", valor: 500000, botao: "Simular esse valor", nota: "Estimativa. Crédito e parcelas podem ter correção anual, conforme o contrato." },
-    instagram: { usuario: "conqconsorcio", botao: "Seguir no Instagram" },
+    instagram: { usuario: "conqconsorcio", botao: "Seguir no Instagram", link: "", imagem: "" },
+    whatsapp: { link: "", imagem: "" },
     passosTitulo: "Do clique à conquista.",
     passosDestaque: "conquista",
     passos: [
