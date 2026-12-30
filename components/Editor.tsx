@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Formularios from "@/app/admin/(painel)/cartas/Formularios";
 import { buscarVersao, publicar, salvarRascunho } from "@/app/admin/editor-acoes";
 import { PAINEIS, type Campo } from "@/lib/campos";
 import { enviarImagem } from "@/lib/enviar-imagem";
@@ -152,11 +154,11 @@ function Lista({ campo, itens, mudar, base }: { campo: Extract<Campo, { tipo: "l
 
 type Selecao = { chave: string; caminho: string; imagem: string; emLinha: boolean; niveis: string[]; agora: Record<string, string | number>; caixa: { x: number; y: number; w: number; h: number } | null };
 
-export default function Editor({ inicial, temRascunho, versoes }: { inicial: Conteudo; temRascunho: boolean; versoes: { id: number; data: string }[] }) {
+export default function Editor({ inicial, temRascunho, versoes, lpInicial = false }: { lpInicial?: boolean; inicial: Conteudo; temRascunho: boolean; versoes: { id: number; data: string }[] }) {
   const [c, setC] = useState(inicial);
   const [estado, setEstado] = useState(temRascunho ? "Há um rascunho ainda não publicado" : "Tudo publicado");
   const [celular, setCelular] = useState(false);
-  const [naLp, setNaLp] = useState(false);
+  const [naLp, setNaLp] = useState(lpInicial);
   const [escala, setEscala] = useState(0.5);
   const moldura = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLIFrameElement>(null);
@@ -197,6 +199,13 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     alvo.closest(".ed-secao")?.classList.add("marcado");
     form.scrollTo({ top: form.scrollTop + alvo.getBoundingClientRect().top - form.getBoundingClientRect().top - 90, behavior: "smooth" });
   }, [sel?.chave, sel?.caminho, sel?.imagem]);
+
+  // Quem entra pelo "Editor da landing page" já encontra os textos dela abertos.
+  useEffect(() => {
+    if (!lpInicial) return;
+    const painel = formulario.current?.querySelector<HTMLDetailsElement>('[data-painel="lp"]');
+    if (painel) painel.open = true;
+  }, []);
 
   // Leva direto ao campo do número.
   const abrirWhatsApp = () => {
@@ -335,8 +344,17 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
       </div>
       <div className="ed-corpo">
         <div className="ed-form" ref={formulario}>
-          <h2>Página: ordem, visibilidade e layout</h2>
-          {c.secoes.map((s, i) => {
+          {naLp && <>
+            <h2>Cartas contempladas</h2>
+            <details className="ed-secao card">
+              <summary><b>Adicionar cartas</b></summary>
+              <p className="ed-dica">Cartas entram no ar na hora, sem precisar de Publicar.</p>
+              <Formularios aoSalvar={recarregar} />
+              <p className="ed-dica"><Link href="/admin/cartas">Ver todas, marcar como vendida ou excluir</Link></p>
+            </details>
+          </>}
+          {!naLp && <h2>Página: ordem, visibilidade e layout</h2>}
+          {!naLp && c.secoes.map((s, i) => {
             const info = SECOES_SITE[s.id as SecaoId];
             const p = PAINEIS.find((x) => x.id === s.id);
             return (
@@ -354,8 +372,8 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
               </details>
             );
           })}
-          <h2>Ajustes gerais</h2>
-          {PAINEIS.filter((p) => !idsSecoes.has(p.id)).map((p) => (
+          <h2>{naLp ? "Textos e opções" : "Ajustes gerais"}</h2>
+          {PAINEIS.filter((p) => !idsSecoes.has(p.id) && (!naLp || ["lp", "whatsapp", "privacidade"].includes(p.id))).map((p) => (
             <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>
               {p.id === "whatsapp" && (
                 <p className="ed-dica" role="status">

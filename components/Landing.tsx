@@ -12,7 +12,7 @@ import ExemploVideo from "./ExemploVideo";
 import MapaPassos from "./MapaPassos";
 import SimuladorRapido from "./SimuladorRapido";
 import Tema from "./Tema";
-import { linkWhatsApp } from "./WhatsApp";
+import WhatsApp, { linkWhatsApp } from "./WhatsApp";
 
 type Aba = "simular" | "como" | "cartas" | "video" | "duvidas";
 const ICONES: Record<Aba, string> = {
@@ -24,21 +24,48 @@ const ICONES: Record<Aba, string> = {
 };
 const Traco = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} pathLength={1} /></svg>;
 
+type Props = { c: Conteudo; cartas?: Carta[]; editar?: boolean };
+
+const Estilo = ({ c }: { c: Conteudo }) => <><Tema tema={c.tema} /><style id="conq-estilos" dangerouslySetInnerHTML={{ __html: gerarCSS(c.estilos) }} /></>;
+
+function abasDe({ c: { lp }, cartas = [], editar }: Props) {
+  const video = /instagram\.com\/(?:[\w.]+\/)?(reel|p|tv)\/[\w-]+|\.(mp4|webm)($|\?)/i.test(lp.video.link);
+  return (["simular", "como", "cartas", "video", "duvidas"] as const).filter((a) =>
+    a === "como" ? lp.mostrar.passos || lp.mostrar.comparacao : a === "cartas" ? lp.mostrar.cartas && (editar || cartas.length > 0) : a === "video" ? video : a === "duvidas" ? lp.duvidas.length > 0 : true,
+  );
+}
+
+export default function Landing(props: Props) {
+  if (!props.editar) return <Tela {...props} />;
+  // Na prévia do editor cada aba vira uma tela inteira, uma embaixo da outra, como o visitante a vê.
+  return (
+    <>
+      <Estilo c={props.c} />
+      {abasDe(props).map((a, i) => <Tela key={a} {...props} fixa={a} rotulo={`Página ${i + 1} · ${props.c.lp.abas[a]}`} />)}
+    </>
+  );
+}
+
 // Página de venda em uma tela só: o simulador na frente e o resto em abas.
-export default function Landing({ c, cartas = [], editar = false }: { c: Conteudo; cartas?: Carta[]; editar?: boolean }) {
+function Tela({ c, cartas = [], editar = false, fixa, rotulo }: Props & { fixa?: Aba; rotulo?: string }) {
   const { est, ed } = marcas(c.estilos, editar);
   const lp = c.lp;
   const T = (caminho: string, valor: string) => (editar || c.estilos[`texto:${caminho}`] ? createElement("ed-t", ed(caminho), valor) : valor);
-  const [aba, setAba] = useState<Aba>("simular");
+  const [abaAtual, setAba] = useState<Aba>("simular");
+  const aba = fixa ?? abaAtual;
   const [tipo, setTipo] = useState<"imovel" | "carro" | null>(null);
 
   const [pedido, setPedido] = useState<{ valor: number } | null>(null);
   const [comparando, setComparando] = useState(false);
   // Depois da entrada o cartão não vira de novo, mesmo quando some e volta.
-  const [entrou, setEntrou] = useState(false);
+  const [entrou, setEntrou] = useState(!!fixa);
   // As cartas só viram na primeira visita à aba; quem sai e volta já as encontra abertas.
   const [viuCartas, setViuCartas] = useState(false);
-  const abrir = (a: Aba) => { if (aba === "cartas" && a !== "cartas") setViuCartas(true); setAba(a); setEntrou(true); setComparando(false); };
+  const abrir = (a: Aba) => {
+    // Na prévia, escolher uma aba leva até a tela dela.
+    if (fixa) return document.getElementById(`tela-${a}`)?.scrollIntoView({ behavior: "smooth" });
+    if (aba === "cartas" && a !== "cartas") setViuCartas(true); setAba(a); setEntrou(true); setComparando(false);
+  };
 
   const tela = useRef<HTMLDivElement>(null);
 
@@ -84,12 +111,9 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
 
   // Reel do Instagram vira o player oficial incorporado; arquivo enviado toca direto.
   const reel = lp.video.link.match(/instagram\.com\/(?:[\w.]+\/)?(reel|p|tv)\/([\w-]+)/);
-  const arquivo = /\.(mp4|webm)($|\?)/i.test(lp.video.link);
   const insta = lp.mostrar.instagram ? lp.instagram.usuario.replace(/[^\w.]/g, "") : "";
   const zap = linkWhatsApp(c.site.whatsapp, c.site.whatsappMensagem);
-  const abas = (["simular", "como", "cartas", "video", "duvidas"] as const).filter((a) =>
-    a === "como" ? lp.mostrar.passos || lp.mostrar.comparacao : a === "cartas" ? lp.mostrar.cartas && (editar || cartas.length > 0) : a === "video" ? reel || arquivo : a === "duvidas" ? lp.duvidas.length > 0 : true,
-  );
+  const abas = abasDe({ c, cartas, editar });
   // Cada aba pode ter a sua foto da modelo.
   const foto = aba === "video" && lp.fotoVideo.imagem ? "video" : aba === "duvidas" && lp.fotoDuvidas.imagem ? "duvidas" : "principal";
   // A foto do bem só vale na aba do simulador; nas outras abas volta o fundo padrão.
@@ -98,14 +122,12 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
   const antes = tipo === "imovel" ? "lp.antesImovel" : tipo === "carro" ? "lp.antesCarro" : "lp.tituloAntes";
   const inicio = tipo === "imovel" ? lp.antesImovel : tipo === "carro" ? lp.antesCarro : lp.tituloAntes;
 
-  // Na prévia do editor tudo fica aberto, para poder clicar em qualquer texto.
-  const painel = (a: Aba) => ({ id: `aba-${a}`, role: "tabpanel", "data-secao": `lp-${a}`, className: "lpu-painel", hidden: !editar && aba !== a });
+  const painel = (a: Aba) => ({ id: `aba-${a}`, role: "tabpanel", "data-secao": `lp-${a}`, className: "lpu-painel", hidden: aba !== a });
   const voltar = <button type="button" className="btn" onClick={() => abrir("simular")} {...est("botao:lp.topo")}>{T("lp.botaoTopo", lp.botaoTopo)} <span aria-hidden="true">→</span></button>;
 
   return (
-    <div className={`lpu${editar ? " editando" : aba === "como" ? " no-mapa" : aba === "cartas" ? " no-cartas" : aba === "video" ? " no-video" : aba === "duvidas" ? " no-duvidas" : ""}${entrou ? " entrou" : ""}`} {...est("secao:lp.topo")} onAnimationEnd={(e) => e.animationName === "lpu-vira" && setEntrou(true)}>
-      <Tema tema={c.tema} />
-      <style id="conq-estilos" dangerouslySetInnerHTML={{ __html: gerarCSS(c.estilos) }} />
+    <div id={fixa && `tela-${fixa}`} data-rotulo={rotulo} className={`lpu${fixa ? ` na-previa previa-${fixa}` : ""}${aba === "como" ? " no-mapa" : aba === "cartas" ? " no-cartas" : aba === "video" ? " no-video" : aba === "duvidas" ? " no-duvidas" : ""}${entrou ? " entrou" : ""}`} {...est("secao:lp.topo")} onAnimationEnd={(e) => e.animationName === "lpu-vira" && setEntrou(true)}>
+      {!fixa && <Estilo c={c} />}
       {lp.fundoPadrao.imagem && <img className="lpu-fundo" src={lp.fundoPadrao.imagem} alt="" />}
       {fundos.map(([k, src]) => src && <img key={k} className={escolhido === k ? "lpu-fundo" : "lpu-fundo some"} src={src} alt="" />)}
 
@@ -121,7 +143,6 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
           ))}
         </nav>
         <div className="lpu-contatos">
-          {zap && <a className="lpu-zap" href={zap} target="_blank" rel="noopener" data-track="whatsapp" {...est("botao:whatsapp")}>WhatsApp</a>}
           {insta && (
             <a className="lpu-insta" href={`https://www.instagram.com/${insta}/`} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${insta}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none" /></svg>
@@ -141,14 +162,14 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
               <p {...ed("lp.texto")}>{lp.texto}</p>
             </div>
             {abas.includes("video") && (
-              <div className={aba === "video" || editar ? "do-video" : "do-video fora"}>
+              <div className={aba === "video" ? "do-video" : "do-video fora"}>
                 <h2 {...ed("lp.video.titulo")}><Destaque texto={lp.video.titulo} palavra={lp.video.destaque} /></h2>
                 <p {...ed("lp.video.texto")}>{lp.video.texto}</p>
                 {voltar}
               </div>
             )}
             {abas.includes("duvidas") && (
-              <div className={aba === "duvidas" || editar ? "das-duvidas" : "das-duvidas fora"}>
+              <div className={aba === "duvidas" ? "das-duvidas" : "das-duvidas fora"}>
                 <h2 {...ed("lp.duvidasTitulo")}><Destaque texto={lp.duvidasTitulo} palavra={lp.duvidasDestaque} /></h2>
                 <p {...ed("lp.duvidasTexto")}>{lp.duvidasTexto}</p>
               </div>
@@ -156,16 +177,16 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
           </div>
           {lp.imagem && (
             <div className="lpu-pessoas">
-              <img className={foto === "principal" ? undefined : "fora"} src={lp.imagem} alt="" data-ed-img={editar ? "lp.imagem" : undefined} />
-              {lp.fotoVideo.imagem && !editar && <img className={foto === "video" ? undefined : "fora"} src={lp.fotoVideo.imagem} alt="" />}
-              {lp.fotoDuvidas.imagem && !editar && <img className={foto === "duvidas" ? "larga" : "larga fora"} src={lp.fotoDuvidas.imagem} alt="" />}
+              <img className={foto === "principal" ? undefined : "fora"} src={lp.imagem} alt="" data-ed-img={editar && foto === "principal" ? "lp.imagem" : undefined} />
+              {lp.fotoVideo.imagem && <img className={foto === "video" ? undefined : "fora"} src={lp.fotoVideo.imagem} alt="" data-ed-img={editar && foto === "video" ? "lp.fotoVideo.imagem" : undefined} />}
+              {lp.fotoDuvidas.imagem && <img className={foto === "duvidas" ? "larga" : "larga fora"} src={lp.fotoDuvidas.imagem} alt="" data-ed-img={editar && foto === "duvidas" ? "lp.fotoDuvidas.imagem" : undefined} />}
             </div>
           )}
         </div>
 
         {abas.includes("como") && (
           <section {...painel("como")} className="lpu-mapa">
-            {(editar || aba === "como") && <>
+            {aba === "como" && <>
               {lp.mostrar.passos && <>
                 <h2 {...ed("lp.passosTitulo")}><Destaque texto={lp.passosTitulo} palavra={lp.passosDestaque} /></h2>
                 <MapaPassos lp={lp} tipo={tipo} estilos={c.estilos} editar={editar} />
@@ -185,14 +206,14 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
 
         {abas.includes("cartas") && (
           <section {...painel("cartas")} className="lpu-cartas">
-            {(editar || aba === "cartas") && <Cartas virar={!viuCartas && !editar} cartas={cartas} lp={lp} whatsapp={c.site.whatsapp} estilos={c.estilos} editar={editar} />}
+            {aba === "cartas" && <Cartas virar={!viuCartas && !editar} cartas={cartas} lp={lp} whatsapp={c.site.whatsapp} estilos={c.estilos} editar={editar} />}
           </section>
         )}
 
         <div className="lpu-lado">
         {abas.includes("duvidas") && (
           <section {...painel("duvidas")} className="lpu-duvidas">
-            {(editar || aba === "duvidas") && (
+            {aba === "duvidas" && (
               <Conversa lp={lp} estilos={c.estilos} editar={editar}>
                 {zap && <a className="btn zap" href={zap} target="_blank" rel="noopener" data-track="whatsapp">Falar no WhatsApp</a>}
                 {voltar}
@@ -203,7 +224,7 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
         {abas.includes("video") && (
           <section {...painel("video")} className="lpu-video">
             {/* O vídeo só existe com a aba aberta: sair dela interrompe o som. */}
-            {(editar || aba === "video") && (
+            {aba === "video" && (
               <div className="lp-tela" ref={tela}>
                 {reel
                   // O player do Instagram é maior que a tela: cabeçalho, laterais e rodapé ficam de fora.
@@ -213,7 +234,7 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
             )}
           </section>
         )}
-        {abas.includes("video") && (editar || aba === "video") && (
+        {abas.includes("video") && aba === "video" && (
           <ExemploVideo lp={lp} dados={c.simulador} estilos={c.estilos} editar={editar}
             onSimular={(valor) => { setPedido({ valor }); setTipo("imovel"); abrir("simular"); }} />
         )}
@@ -233,6 +254,7 @@ export default function Landing({ c, cartas = [], editar = false }: { c: Conteud
           </footer>
         </div>
       </main>
+      <WhatsApp numero={c.site.whatsapp} mensagem={c.site.whatsappMensagem} marca={est("botao:whatsapp")} />
     </div>
   );
 }

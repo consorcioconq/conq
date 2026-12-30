@@ -3,7 +3,8 @@ import { conteudoPadrao, normalizar } from "@/lib/content";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 import { data } from "../../comum";
 
-export default async function PaginaEditor() {
+export default async function PaginaEditor({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
+  const lp = (await searchParams).pagina === "lp";
   const { sb } = await exigirAdmin();
   const [atual, versoes] = await Promise.all([
     sb.from("conteudo").select("rascunho, publicado").eq("id", "site").maybeSingle(),
@@ -14,6 +15,8 @@ export default async function PaginaEditor() {
   const publicado = atual.data?.publicado ? normalizar(atual.data.publicado) : conteudoPadrao;
   return (
     <Editor
+      key={lp ? "lp" : "site"}
+      lpInicial={lp}
       inicial={rascunho}
       temRascunho={JSON.stringify(rascunho) !== JSON.stringify(publicado)}
       versoes={(versoes.data ?? []).map((v) => ({ id: v.id, data: data(v.criado_em) }))}

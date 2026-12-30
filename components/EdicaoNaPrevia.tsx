@@ -155,7 +155,9 @@ export default function EdicaoNaPrevia() {
         informar();
       }
       if (tipo === "conq:selecionar") {
-        const el = document.querySelector<HTMLElement>(`[data-est="${CSS.escape(e.data.chave)}"]`);
+        // O mesmo item existe em várias telas da prévia: vale o primeiro que está à vista.
+        const iguais = [...document.querySelectorAll<HTMLElement>(`[data-est="${CSS.escape(e.data.chave)}"]`)];
+        const el = iguais.find((i) => i.checkVisibility({ visibilityProperty: true })) ?? iguais[0];
         if (e.data.chave === "pagina") selecionar(null);
         else if (el) selecionar(el);
       }

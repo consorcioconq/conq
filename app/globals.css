@@ -492,7 +492,6 @@ button.btn { color: #fff; }
 @keyframes lpu-traco { from { stroke-dashoffset: 1; } }
 @media (prefers-reduced-motion: reduce) { .lpu-pilula, .lpu-pilula b, .lpu-abas svg, .lpu-abas path { transition: none !important; animation: none !important; } }
 .lpu-contatos { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.lpu-zap { padding: 9px 16px; border-radius: 99px; background: #1faa53; font-size: .85rem; font-weight: 600; }
 .lpu-insta { display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; font-size: .85rem; font-weight: 600; background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af); transition: scale .2s; }
 .lpu-insta:hover { scale: 1.05; }
 .lpu-insta svg { width: 19px; height: 19px; }
@@ -665,8 +664,6 @@ form.rapido-tela .erro:empty { display: none; }
 .mapa-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; flex: none; }
 .mapa-comparar { padding: 13px 24px; border-radius: 99px; color: #fff; font-weight: 600; font-size: .92rem; border: 1px solid rgb(255 255 255 / .35); background: rgb(255 255 255 / .1); backdrop-filter: blur(10px); transition: background-color .2s; }
 .mapa-comparar:hover { background: rgb(255 255 255 / .2); }
-.lpu.editando .lpu-mapa { grid-column: 1 / -1; min-height: 620px; margin-top: 30px; }
-.lpu.editando .mapa { flex: none; height: 440px; }
 @media (prefers-reduced-motion: reduce) { .mapa-ponto { display: none; } .lpu-mapa, .mapa-tabela, .mapa-tabela *, .mapa-tabela::backdrop, .mapa-trilha, .mapa li, .mapa-marco { animation: none; } .mapa li { opacity: 1; } }
 
 /* Comparação: janela sobre o mapa, com o resto da tela escuro e desfocado. */
@@ -733,7 +730,6 @@ form.rapido-tela .erro:empty { display: none; }
 @keyframes digitando { 30% { translate: 0 -5px; opacity: .4; } }
 .conversa-fim { flex: none; }
 .conversa-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 6px 0 14px; animation: balao-entra .5s; }
-.lpu.editando .lpu-duvidas { margin-bottom: 24px; }
 @media (prefers-reduced-motion: reduce) { .lpu-duvidas, .conversa-perguntas li, .balao, .digitando i, .conversa-botoes { animation: none; } }
 
 /* Na aba Vídeo: o vídeo encosta à direita e o exemplo fica ao lado dele. */
@@ -781,13 +777,6 @@ form.rapido-tela .erro:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .exemplo-conta, .lpu-exemplo li { animation: none; } }
 
 /* Na prévia do editor a página rola e mostra o conteúdo de todas as abas. */
-.lpu.editando { height: auto; }
-.lpu.editando .lpu-exemplo { margin-bottom: 24px; }
-.lpu.editando .lpu-textos > div { grid-area: auto; margin-bottom: 24px; }
-.lpu.editando .lpu-pessoas { flex: none; height: 460px; }
-.lpu.editando .lpu-video { margin-bottom: 24px; }
-.lpu.editando .lp-tela { --v: 240px; }
-.lpu.editando .lpu-painel + .lpu-painel { margin-top: 28px; padding-top: 24px; border-top: 2px dashed var(--line); }
 
 /* O aviso de cookies não pode cobrir o botão de avançar. */
 @media (min-width: 861px) { body:has(.lpu) .aviso { right: auto; margin: 0; max-width: 430px; } }
@@ -815,7 +804,6 @@ form.rapido-tela .erro:empty { display: none; }
   .lpu-topo .logo { height: 22px; }
   .lpu-insta { padding: 8px; }
   .lpu-insta span { display: none; }
-  .lpu-zap { padding: 7px 12px; }
   /* Mesmo vidro escuro do computador, agora flutuando embaixo; o fundo é mais fechado porque o conteúdo passa por trás. */
   .lpu-abas { position: fixed; z-index: 14; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); justify-content: space-around; background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .05)), color-mix(in srgb, var(--night) 72%, transparent); }
   .lpu-abas button { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: .68rem; }
@@ -919,9 +907,9 @@ form.rapido-tela .erro:empty { display: none; }
 }
 /* A sobra de altura se divide em cima e embaixo, em vez de ficar toda no rodapé. */
 @media (max-width: 860px) {
-  .lpu:not(.editando) { grid-template-rows: auto 1fr; align-content: stretch; }
-  .lpu:not(.editando, .no-mapa, .no-video) .lpu-chamada { margin-top: auto; }
-  .lpu:not(.editando, .no-mapa, .no-video) .lpu-lado { flex: none; margin-bottom: auto; }
+  .lpu { grid-template-rows: auto 1fr; align-content: stretch; }
+  .lpu:not(.no-mapa, .no-video) .lpu-chamada { margin-top: auto; }
+  .lpu:not(.no-mapa, .no-video) .lpu-lado { flex: none; margin-bottom: auto; }
   .lpu.no-mapa .lpu-mapa { margin-top: auto; }
   .lpu.no-mapa .lpu-lado { margin-bottom: auto; }
 }
@@ -951,17 +939,17 @@ form.rapido-tela .erro:empty { display: none; }
 }
 /* Aba Vídeo no celular: o vídeo ocupa a tela e o exemplo abre por cima. */
 @media (max-width: 860px) {
-  .lpu:not(.editando) .lp-tela { --v: clamp(220px, calc((100dvh - 290px) * 9 / 16), min(340px, 88vw)); }
-  .lpu.no-video:not(.editando) .lpu-exemplo { z-index: auto; margin-top: 10px; }
-  .lpu:not(.editando) .exemplo-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 380px; margin-inline: auto; padding: 8px 8px 8px 16px; border-radius: 18px; text-align: left; color: var(--ink); background: linear-gradient(#fdf9f9, #faf1f1); box-shadow: 0 14px 34px rgb(0 0 0 / .4); }
+  .lpu .lp-tela { --v: clamp(220px, calc((100dvh - 290px) * 9 / 16), min(340px, 88vw)); }
+  .lpu.no-video .lpu-exemplo { z-index: auto; margin-top: 10px; }
+  .lpu .exemplo-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 380px; margin-inline: auto; padding: 8px 8px 8px 16px; border-radius: 18px; text-align: left; color: var(--ink); background: linear-gradient(#fdf9f9, #faf1f1); box-shadow: 0 14px 34px rgb(0 0 0 / .4); }
   .exemplo-barra span { display: grid; min-width: 0; line-height: 1.25; }
   .exemplo-barra small { color: var(--muted); font-size: .68rem; }
   .exemplo-barra b { font-size: 1.3rem; color: var(--red); }
   .exemplo-barra em { margin-left: 2px; font-size: .72rem; font-style: normal; opacity: .7; }
   .exemplo-barra i { flex: none; padding: 9px 14px; border-radius: 99px; font-size: .76rem; font-style: normal; font-weight: 700; color: #fff; background: linear-gradient(180deg, var(--red), color-mix(in srgb, var(--red) 78%, #000)); }
-  .lpu:not(.editando) .exemplo-folha { display: none; }
-  .lpu:not(.editando) .aberto .exemplo-folha { display: flex; flex-direction: column; gap: 14px; position: fixed; z-index: 22; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--night); box-shadow: 0 -20px 60px rgb(0 0 0 / .5); animation: folha-sobe .4s cubic-bezier(.22, 1, .36, 1); }
-  .lpu:not(.editando) .exemplo-fundo { display: block; position: fixed; inset: 0; z-index: 21; background: rgb(14 0 1 / .7); backdrop-filter: blur(8px); animation: lpu-aparece .3s; }
+  .lpu .exemplo-folha { display: none; }
+  .lpu .aberto .exemplo-folha { display: flex; flex-direction: column; gap: 14px; position: fixed; z-index: 22; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--night); box-shadow: 0 -20px 60px rgb(0 0 0 / .5); animation: folha-sobe .4s cubic-bezier(.22, 1, .36, 1); }
+  .lpu .exemplo-fundo { display: block; position: fixed; inset: 0; z-index: 21; background: rgb(14 0 1 / .7); backdrop-filter: blur(8px); animation: lpu-aparece .3s; }
   .aberto .exemplo-conta { position: relative; flex: none; box-shadow: none; border-radius: 26px 26px 20px 20px; padding: 22px 18px 16px; animation: none; }
   .aberto .exemplo-conta h3 { padding-inline: 30px; font-size: 1.08rem; }
   .aberto .exemplo-conta small { font-size: .76rem; }
@@ -969,7 +957,7 @@ form.rapido-tela .erro:empty { display: none; }
   .aberto .exemplo-conta p { font-size: .82rem; margin: 6px 0 12px; }
   .aberto .exemplo-conta .btn { padding-block: 13px; font-size: 1rem; }
   .aberto .exemplo-conta .exemplo-nota { font-size: .66rem; }
-  .lpu:not(.editando) .aberto .exemplo-fechar { display: block; position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); font-size: 1.4rem; line-height: 1; }
+  .lpu .aberto .exemplo-fechar { display: block; position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); font-size: 1.4rem; line-height: 1; }
   .aberto ul { justify-content: center; }
   .aberto li { font-size: .84rem; animation-delay: .3s !important; }
 }
@@ -1023,13 +1011,12 @@ form.rapido-tela .erro:empty { display: none; }
 .cartas-seta { flex: none; width: 42px; height: 42px; border-radius: 50%; color: #fff; font-size: 1.6rem; line-height: 1; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .25); transition: background-color .2s, color .2s; }
 .cartas-seta:hover { background: #fff; color: var(--red); }
 .cartas-nota { max-width: 560px; font-size: .72rem; text-align: center; color: rgb(255 255 255 / .75); }
-.cartas-vazio { padding: 20px; text-align: center; }
+.cartas-vazio { padding: 20px; text-align: center; color: #fff; }
 .lpu-cartas > .btn.zap { padding-block: 9px; font-size: .85rem; }
 .carta-janela { margin: auto; width: min(420px, 100% - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 0; border: 0; border-radius: 22px; color: var(--ink); background: linear-gradient(#fdf9f9, #faf1f1); box-shadow: 0 40px 100px rgb(0 0 0 / .6); animation: compara-entra .45s cubic-bezier(.22, 1.2, .36, 1); }
 .carta-janela::backdrop { background: rgb(14 0 1 / .78); backdrop-filter: blur(14px); animation: lpu-aparece .35s; }
 .carta-janela .rapido { position: relative; padding: 24px; }
 .carta-janela .rapido h2 { display: block; margin: 0; padding-inline: 34px; font-size: 1.15rem; }
-.lpu.editando .lpu-cartas { margin-block: 30px; }
 @media (min-width: 861px) and (max-width: 1100px) {
   .lpu-abas button { padding-inline: 11px; gap: 6px; }
   .lpu-abas svg { display: none; }
@@ -1068,6 +1055,28 @@ form.rapido-tela .erro:empty { display: none; }
 .cartas-filtro { position: relative; z-index: 2; }
 .lpu-cartas .cartas-faixa ul { padding-block: 30px 34px; margin-block: -22px -20px; }
 @media (prefers-reduced-motion: reduce) { .lpu-cartas, .cartas-faixa li, .cartas-faixa .virando li, .cartas-faixa .virando .carta-frente::after, .carta-janela { animation: none; } .carta-verso { display: none; } }
+/* Prévia do editor: uma tela por aba, separadas por uma faixa azul e numeradas. */
+.lpu.na-previa { height: 100dvh; }
+.lpu.na-previa.previa-como, .lpu.na-previa.previa-duvidas { height: auto; min-height: 100dvh; }
+.lpu.na-previa ~ .lpu.na-previa { border-top: 6px solid #1668e3; }
+.lpu.na-previa::before { content: attr(data-rotulo); position: absolute; z-index: 15; right: 12px; bottom: 12px; padding: 5px 12px; border-radius: 99px; font-size: .75rem; font-weight: 700; background: #1668e3; color: #fff; pointer-events: none; }
+.lpu-pessoas img.fora { pointer-events: none; }
+@media (max-width: 860px) {
+  .lpu.na-previa { height: auto; min-height: 100dvh; }
+  .lpu.na-previa .lpu-abas { position: absolute; }
+  .lpu.na-previa::before { top: 8px; bottom: auto; left: 50%; right: auto; translate: -50% 0; white-space: nowrap; font-size: .66rem; }
+}
+/* Botão flutuante do WhatsApp: no celular fica acima do menu; na prévia, um por tela. */
+.lpu .whats { z-index: 13; }
+.lpu.na-previa .whats { position: absolute; }
+.lpu.na-previa::before { right: 96px; }
+@media (max-width: 860px) {
+  .lpu .whats { right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); width: 50px; height: 50px; }
+  .lpu .whats svg { width: 27px; height: 27px; }
+  /* O aviso do rodapé não passa por baixo do botão. */
+  .lpu:has(.whats) .lpu-rodape { padding-inline: 58px; }
+  .lpu.na-previa::before { right: auto; }
+}
 /* Tela bem estreita: a foto sai dos botões de Imóvel e Carro para o nome caber. */
 @media (max-width: 340px) { .escolhas img { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rapido-resultado::after { animation: none; } .escolhas i, .lpu-verso { display: none; } .lpu-lado, .lpu-vira, .lpu-fundo, .lpu-chamada h1, .lpu-painel, .rapido-tela, .rapido-ok { animation: none; } }

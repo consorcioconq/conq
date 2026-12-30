@@ -13,7 +13,10 @@ export default async function Painel({ children }: { children: React.ReactNode }
         <Link href="/admin/cartas">Cartas</Link>
         <Link href="/admin/mapa">Mapa de calor</Link>
         <Link href="/admin/editor">Editor do site</Link>
+        <Link href="/admin/editor?pagina=lp">Editor da landing page</Link>
+        <Link href="/admin/configuracoes">Configurações</Link>
         <a href="/" target="_blank" rel="noopener">Ver site</a>
+        <a href="/lp" target="_blank" rel="noopener">Ver landing page</a>
         <form action={sair}><button>Sair</button></form>
       </header>
       {children}

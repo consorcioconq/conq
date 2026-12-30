@@ -1,14 +1,16 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { cadastrar, importar } from "./acoes";
 
 const Aviso = ({ r }: { r: { ok?: string; erro?: string } }) => <p role="status" className={r.erro ? "cartas-erro" : "cartas-ok"}>{r.erro ?? r.ok}</p>;
 
-export default function Formularios() {
+export default function Formularios({ aoSalvar }: { aoSalvar?: () => void }) {
   const [uma, enviarUma, salvando] = useActionState(cadastrar, {});
   const [varias, enviarVarias, importando] = useActionState(importar, {});
   // O texto colado fica na tela quando há erro, para corrigir sem colar de novo.
   const [linhas, setLinhas] = useState("");
+  useEffect(() => { if (uma.ok) aoSalvar?.(); }, [uma]);
+  useEffect(() => { if (varias.ok) aoSalvar?.(); }, [varias]);
 
   return (
     <div className="cartas-forms">
