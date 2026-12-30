@@ -3,7 +3,7 @@ import MapaCalor from "@/components/MapaCalor";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 import { PERIODOS, periodo } from "../../comum";
 
-const PAGINAS: Record<string, string> = { "/": "Home", "/diagnostico": "Diagnóstico" };
+const PAGINAS: Record<string, string> = { "/": "Home", "/lp": "Landing page", "/diagnostico": "Diagnóstico" };
 
 export default async function Mapa({ searchParams }: { searchParams: Promise<{ pagina?: string; aparelho?: string; dias?: string }> }) {
   const q = await searchParams;

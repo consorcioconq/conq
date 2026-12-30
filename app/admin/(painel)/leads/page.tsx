@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 import { mudarStatus } from "../../acoes";
-import { STATUS, data, type Lead } from "../../comum";
+import { ROTAS, STATUS, data, type Lead } from "../../comum";
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; rota?: string }> }) {
   const { status, rota } = await searchParams;
   const { sb } = await exigirAdmin();
   let consulta = sb.from("leads").select("*").order("criado_em", { ascending: false }).limit(200);
   if (status && status in STATUS) consulta = consulta.eq("status", status);
-  if (rota === "A" || rota === "D") consulta = consulta.eq("rota", rota);
+  if (rota && rota in ROTAS) consulta = consulta.eq("rota", rota);
   const { data: linhas, error } = await consulta;
   if (error) throw new Error(error.message);
   const leads = linhas as Lead[];
@@ -20,6 +20,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <Link href="/admin/leads" className={!status && !rota ? "on" : ""}>Todos</Link>
         <Link href="/admin/leads?rota=A" className={rota === "A" ? "on" : ""}>Qualificados</Link>
         <Link href="/admin/leads?rota=D" className={rota === "D" ? "on" : ""}>Não qualificados</Link>
+        <Link href="/admin/leads?rota=S" className={rota === "S" ? "on" : ""}>Simulações (LP)</Link>
         {Object.entries(STATUS).map(([k, l]) => <Link key={k} href={`/admin/leads?status=${k}`} className={status === k ? "on" : ""}>{l}</Link>)}
         <a href="/admin/leads/csv" download>Baixar planilha (CSV)</a>
       </nav>
@@ -27,10 +28,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {leads.map((l) => (
         <article className="lead card" key={l.id}>
           <div className="lead-topo">
-            <span className={`etiqueta ${l.rota === "A" ? "a" : ""}`}>{l.rota === "A" ? "Qualificado" : "Não qualificado"} · {l.nota}</span>
+            <span className={`etiqueta ${l.rota === "A" ? "a" : ""}`}>{ROTAS[l.rota]}{l.rota !== "S" && ` · ${l.nota}`}</span>
             <b>{l.nome}</b>
             <a href={`https://wa.me/${l.telefone}`} target="_blank" rel="noopener">WhatsApp {l.telefone}</a>
-            <a href={`mailto:${l.email}`}>{l.email}</a>
+            {l.email && <a href={`mailto:${l.email}`}>{l.email}</a>}
             <span>{data(l.criado_em)}</span>
             <form action={mudarStatus}>
               <input type="hidden" name="id" value={l.id} />

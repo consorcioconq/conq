@@ -226,7 +226,7 @@ export default function Site({ c, editar = false }: { c: Conteudo; editar?: bool
           <small {...ed("site.avisoLegal")}>{c.site.avisoLegal}</small>
         </div>
         <div><b>Índice</b>{menu.slice(0, 4).map(([t, h, caminho]) => <a key={h} href={h}>{T(caminho, t)}</a>)}</div>
-        <div><b>CONQ</b>{visivel("a-conq") && <a href="#a-conq">{c.menu.sobre}</a>}{visivel("faq") && <a href="#faq">Perguntas frequentes</a>}<Link href="/diagnostico">{c.menu.botao}</Link>{zap && <a href={zap} target="_blank" rel="noopener">WhatsApp</a>}<Link href="/privacidade">Privacidade</Link></div>
+        <div><b>CONQ</b>{visivel("a-conq") && <a href="#a-conq">{c.menu.sobre}</a>}{visivel("faq") && <a href="#faq">Perguntas frequentes</a>}<Link href="/diagnostico">{c.menu.botao}</Link>{zap && <a href={zap} target="_blank" rel="noopener">WhatsApp</a>}<Link href="/lp">Simulação rápida</Link><Link href="/privacidade">Privacidade</Link></div>
       </footer>
       {!editar && <Player />}
       <WhatsApp numero={c.site.whatsapp} mensagem={c.site.whatsappMensagem} marca={est("botao:whatsapp")} />

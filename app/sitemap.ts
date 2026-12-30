@@ -5,6 +5,7 @@ import { endereco } from "@/lib/endereco";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${endereco}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${endereco}/lp`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${endereco}/privacidade`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

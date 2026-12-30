@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Conteudo } from "@/lib/content";
 import { marcas, type Estilos } from "@/lib/estilos";
+import { calcular } from "@/lib/simulacao";
 import Icone from "./Icone";
 
 // Quanto da barra deslizante já foi percorrido, para o CSS pintar.
@@ -39,10 +40,7 @@ export default function Simulador({ dados, editar, estilos }: { dados: Config; e
     if (t !== tipo) setPrazo(cfg[t].prazo[2]);
   }
 
-  // Parcela reduzida = fração da parcela cheia até a contemplação.
-  const carta = modo === "bem" ? valor : (valor / cfg.reducao) * prazo / (1 + cfg.taxaAdm);
-  const cheia = (carta * (1 + cfg.taxaAdm)) / prazo;
-  const reduzida = cheia * cfg.reducao;
+  const { carta, cheia, reduzida } = calcular(dados.taxaAdm, dados.parcelaReduzida, modo, valor, prazo);
 
   return (
     <div className="simul card" id="simulador" data-track="simulador" {...est("cartao:simulador")}>

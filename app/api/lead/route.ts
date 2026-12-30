@@ -1,6 +1,7 @@
 import { ativas, type Respostas } from "@/lib/perguntas";
 import { publicado } from "@/lib/conteudo-servidor";
 import { pontuar } from "@/lib/pontuacao";
+import { calcular } from "@/lib/simulacao";
 import { banco } from "@/lib/supabase-servidor";
 
 const erro = (mensagem: string, status = 400) => Response.json({ erro: mensagem }, { status });
@@ -11,13 +12,23 @@ export async function POST(request: Request) {
   if (!corpo || typeof corpo !== "object") return erro("Dados inválidos.");
   if (corpo.site) return Response.json({ rota: "D" }); // campo-isca preenchido por robô
 
+  // A landing page envia uma simulação em vez do diagnóstico, só com nome e WhatsApp.
+  const simulacao = corpo.simulacao;
   const nome = texto(corpo.nome, 120).replace(/\s+/g, " ");
   const email = texto(corpo.email, 160).toLowerCase();
   const telefone = texto(corpo.telefone, 30).replace(/\D/g, "");
   if (nome.split(" ").length < 2) return erro("Escreva o seu nome e sobrenome.");
   if (telefone.length !== 11) return erro("Confira o WhatsApp: DDD e os 9 dígitos.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.");
+  if (!simulacao && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.");
   if (corpo.consentimento !== true) return erro("Para continuar, aceite a política de privacidade.");
+
+  const origem = Object.fromEntries(
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer", "entrada"]
+      .map((k) => [k, texto(corpo.origem?.[k], 300)])
+      .filter(([, v]) => v),
+  );
+  const contato = { nome, telefone: "55" + telefone, origem, consentimento_em: new Date().toISOString() };
+  if (simulacao) return gravarSimulacao(simulacao, contato);
 
   // Só aceita opções que existem, para as perguntas que valem neste caminho.
   const recebidas: Respostas = corpo.respostas ?? {};
@@ -31,20 +42,43 @@ export async function POST(request: Request) {
   }
 
   const r = pontuar(respostas, corpo.maior === true, (await publicado()).simulador);
-  const origem = Object.fromEntries(
-    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "referrer", "entrada"]
-      .map((k) => [k, texto(corpo.origem?.[k], 300)])
-      .filter(([, v]) => v),
-  );
-
-  const { error } = await banco().from("leads").insert({
-    nome, email, telefone: "55" + telefone,
-    rota: r.rota, nota: r.nota, motivo: r.motivo, alertas: r.alertas, carta_max: r.carta,
-    respostas: legiveis, origem, consentimento_em: new Date().toISOString(),
+  const falha = await gravar({
+    ...contato, email,
+    rota: r.rota, nota: r.nota, motivo: r.motivo, alertas: r.alertas, carta_max: r.carta, respostas: legiveis,
   });
-  if (error) {
-    console.error("Falha ao salvar lead:", error.message);
-    return erro("Não conseguimos salvar agora. Tente de novo em instantes.", 500);
-  }
+  if (falha) return falha;
   return Response.json({ rota: r.rota, carta: r.rota === "A" ? r.carta : null });
+}
+
+async function gravar(lead: Record<string, unknown>) {
+  const { error } = await banco().from("leads").insert(lead);
+  if (!error) return null;
+  console.error("Falha ao salvar lead:", error.message);
+  return erro("Não conseguimos salvar agora. Tente de novo em instantes.", 500);
+}
+
+// Os valores da carta e da parcela são refeitos aqui, com as regras publicadas.
+async function gravarSimulacao(s: Record<string, unknown>, contato: Record<string, unknown>) {
+  const { simulador } = await publicado();
+  const tipo = s.tipo === "carro" ? "carro" : "imovel";
+  const modo = s.modo === "parcela" ? "parcela" : "bem";
+  const faixa = simulador[tipo];
+  const dentro = (v: unknown, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : null);
+  const valor = modo === "bem" ? dentro(s.valor, faixa.bemMin, faixa.bemMax) : dentro(s.valor, faixa.parcelaMin, faixa.parcelaMax);
+  const prazo = dentro(s.prazo, Math.max(1, faixa.prazoMin), Math.max(1, faixa.prazoMax));
+  if (valor === null || prazo === null) return erro("Refaça a simulação.");
+  const r = calcular(simulador.taxaAdm, simulador.parcelaReduzida, modo, valor, prazo);
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const falha = await gravar({
+    ...contato, email: "", rota: "S", nota: 0, motivo: null, alertas: [], carta_max: Math.round(r.carta),
+    respostas: {
+      Objetivo: tipo === "carro" ? "Carro" : "Imóvel",
+      "Simulou por": modo === "bem" ? "Valor do bem" : "Parcela",
+      "Carta de crédito": brl(r.carta),
+      Prazo: `${prazo} meses`,
+      "Parcela até a contemplação": brl(r.reduzida),
+      "Parcela depois": brl(r.cheia),
+    },
+  });
+  return falha ?? Response.json({ ok: true });
 }

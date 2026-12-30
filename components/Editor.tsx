@@ -156,6 +156,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
   const [c, setC] = useState(inicial);
   const [estado, setEstado] = useState(temRascunho ? "Há um rascunho ainda não publicado" : "Tudo publicado");
   const [celular, setCelular] = useState(false);
+  const [naLp, setNaLp] = useState(false);
   const [escala, setEscala] = useState(0.5);
   const moldura = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLIFrameElement>(null);
@@ -204,6 +205,17 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     painel.open = true;
     painel.scrollIntoView({ block: "nearest", behavior: "smooth" });
     painel.querySelector("input")?.focus({ preventScroll: true });
+  };
+
+  // Alterna a prévia entre o site e a landing page.
+  const trocarPagina = () => {
+    setSel(null);
+    rolagem.current = 0;
+    setNaLp(!naLp);
+    const painel = formulario.current?.querySelector<HTMLDetailsElement>('[data-painel="lp"]');
+    if (!painel) return;
+    painel.open = !naLp;
+    if (!naLp) painel.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
   const semRecarregar = (mudanca: (c: Conteudo) => Conteudo) => setC((antes) => {
@@ -314,6 +326,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
     <div className="ed">
       <div className="ed-barra">
         <span role="status">{estado} · Na prévia, clique em qualquer item para editar.</span>
+        <button type="button" className="ed-botao" onClick={trocarPagina}>{naLp ? "Editar o site" : "Editar a landing page"}</button>
         <button type="button" className="ed-botao" onClick={() => enviar({ tipo: "conq:selecionar", chave: "pagina" })}>Estilo da página</button>
         <button type="button" className="ed-botao" onClick={abrirWhatsApp}>WhatsApp</button>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
@@ -368,7 +381,7 @@ export default function Editor({ inicial, temRascunho, versoes }: { inicial: Con
         </div>
         <div className="ed-previa" ref={moldura}>
           <div style={{ width: largura * escala, margin: "0 auto", height: "100%", overflow: "hidden" }}>
-            <iframe ref={quadro} src="/admin/previa" title="Pré-visualização" style={{ width: largura, height: `${100 / escala}%`, transform: `scale(${escala})` }}
+            <iframe ref={quadro} src={naLp ? "/admin/previa?pagina=lp" : "/admin/previa"} title="Pré-visualização" style={{ width: largura, height: `${100 / escala}%`, transform: `scale(${escala})` }}
               onLoad={() => quadro.current?.contentWindow?.scrollTo({ top: rolagem.current, behavior: "instant" })} />
           </div>
           {sel && (
