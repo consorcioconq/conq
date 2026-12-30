@@ -10,7 +10,7 @@ import Icone from "./Icone";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const preenchido = (v: number, min: number, max: number) => ({ "--p": `${max > min ? Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100)) : 0}%` }) as React.CSSProperties;
-const mascara = (v: string) => {
+export const mascara = (v: string) => {
   const d = v.replace(/\D/g, "").slice(0, 11);
   return d.length > 7 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
 };

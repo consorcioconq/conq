@@ -1,4 +1,5 @@
 import "server-only";
+import type { Carta } from "./cartas";
 import { conteudoPadrao, normalizar } from "./content";
 import { banco } from "./supabase-servidor";
 
@@ -9,5 +10,15 @@ export async function publicado() {
     return data?.publicado ? normalizar(data.publicado) : conteudoPadrao;
   } catch {
     return conteudoPadrao;
+  }
+}
+
+// Só as disponíveis aparecem para o visitante. Sem banco ou sem tabela, a aba não aparece.
+export async function cartasDisponiveis(): Promise<Carta[]> {
+  try {
+    const { data } = await banco().from("cartas").select("id, tipo, codigo, credito, entrada, parcelas, parcela, administradora, status").eq("status", "disponivel").order("credito").limit(500);
+    return (data ?? []) as Carta[];
+  } catch {
+    return [];
   }
 }

@@ -10,6 +10,7 @@ export default async function Painel({ children }: { children: React.ReactNode }
         <img src="/brand/conq-logo-red.svg" alt="CONQ" className="logo" />
         <Link href="/admin">Métricas</Link>
         <Link href="/admin/leads">Leads</Link>
+        <Link href="/admin/cartas">Cartas</Link>
         <Link href="/admin/mapa">Mapa de calor</Link>
         <Link href="/admin/editor">Editor do site</Link>
         <a href="/" target="_blank" rel="noopener">Ver site</a>

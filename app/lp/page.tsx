@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Landing from "@/components/Landing";
-import { publicado } from "@/lib/conteudo-servidor";
+import { cartasDisponiveis, publicado } from "@/lib/conteudo-servidor";
 
 export const revalidate = 60;
 
@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaVenda() {
-  const c = await publicado();
-  return <Landing c={c} />;
+  const [c, cartas] = await Promise.all([publicado(), cartasDisponiveis()]);
+  return <Landing c={c} cartas={cartas} />;
 }

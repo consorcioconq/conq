@@ -159,8 +159,12 @@ export const conteudoPadrao = {
     // Fotos dos dois botões do simulador; vazio mostra só o ícone.
     escolhaImovel: { imagem: "/imagens%20modelo%20site/escolha-imovel.webp" },
     escolhaCarro: { imagem: "/imagens%20modelo%20site/escolha-carro.webp" },
-    abas: { simular: "Simular", como: "Como funciona", video: "Vídeo", duvidas: "Dúvidas" },
-    mostrar: { passos: true, comparacao: true, instagram: true },
+    abas: { simular: "Simular", como: "Como funciona", cartas: "Contempladas", video: "Vídeo", duvidas: "Dúvidas" },
+    mostrar: { passos: true, comparacao: true, cartas: true, instagram: true },
+    cartasTitulo: "Crédito já contemplado.",
+    cartasDestaque: "contemplado",
+    cartasBotao: "Quero essa",
+    cartasNota: "Disponibilidade confirmada pelo consultor. A transferência da cota depende de análise e aprovação da administradora.",
     video: { titulo: "Entenda antes de decidir.", destaque: "decidir", texto: "Veja por que quem planeja nem sempre compra à vista.", link: "https://www.instagram.com/reel/DhahSrzB9oa/", capa: "", pontos: [{ texto: "Sem juros, com taxa de administração" }, { texto: "Sem entrada obrigatória" }, { texto: "Contemplação por sorteio ou lance" }] },
     // Conta mostrada ao lado do vídeo; usa taxa e prazo do simulador.
     exemplo: { titulo: "A casa do vídeo no consórcio", valor: 500000, botao: "Simular esse valor", nota: "Estimativa. Crédito e parcelas podem ter correção anual, conforme o contrato." },

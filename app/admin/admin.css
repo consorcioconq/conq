@@ -107,3 +107,13 @@
 .ed-campo.ed-marcar { align-items: center; gap: 8px; }
 .ed-campo.ed-marcar input { width: auto; flex: none; }
 .ed-dica { font-size: .8rem; margin: 10px 0; }
+.cartas-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-block: 18px; }
+.cartas-forms p { font-size: .82rem; margin-bottom: 10px; }
+.cartas-uma { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cartas-uma label { display: grid; gap: 4px; font-size: .76rem; color: var(--muted); }
+.cartas-forms input, .cartas-forms select, .cartas-forms textarea { width: 100%; min-width: 0; font: inherit; font-size: .86rem; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
+.cartas-forms button, .cartas-excluir { font: inherit; font-size: .86rem; font-weight: 600; color: #fff; background: var(--red); border-radius: 10px; padding: 9px 18px; margin-top: 8px; }
+.cartas-uma button { align-self: end; margin: 0; }
+.cartas-forms p.cartas-ok { color: #157a3c; font-weight: 600; margin: 10px 0 0; }
+.cartas-forms p.cartas-erro { color: var(--red); font-weight: 600; margin: 10px 0 0; }
+.cartas-forms p:empty { display: none; }

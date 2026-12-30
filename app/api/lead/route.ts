@@ -1,3 +1,4 @@
+import { reais, TIPOS, type Carta } from "@/lib/cartas";
 import { ativas, type Respostas } from "@/lib/perguntas";
 import { publicado } from "@/lib/conteudo-servidor";
 import { pontuar } from "@/lib/pontuacao";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   const telefone = texto(corpo.telefone, 30).replace(/\D/g, "");
   if (nome.split(" ").length < 2) return erro("Escreva o seu nome e sobrenome.");
   if (telefone.length !== 11) return erro("Confira o WhatsApp: DDD e os 9 dígitos.");
-  if (!simulacao && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.");
+  if (!simulacao && !corpo.carta && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.");
   if (corpo.consentimento !== true) return erro("Para continuar, aceite a política de privacidade.");
 
   const origem = Object.fromEntries(
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
   );
   const contato = { nome, telefone: "55" + telefone, origem, consentimento_em: new Date().toISOString() };
   if (simulacao) return gravarSimulacao(simulacao, contato);
+  if (corpo.carta) return gravarPedidoDeCarta(texto(corpo.carta, 40), contato);
 
   // Só aceita opções que existem, para as perguntas que valem neste caminho.
   const recebidas: Respostas = corpo.respostas ?? {};
@@ -55,6 +57,25 @@ async function gravar(lead: Record<string, unknown>) {
   if (!error) return null;
   console.error("Falha ao salvar lead:", error.message);
   return erro("Não conseguimos salvar agora. Tente de novo em instantes.", 500);
+}
+
+// Os dados da carta vêm do banco: do visitante só se aceita qual foi escolhida.
+async function gravarPedidoDeCarta(id: string, contato: Record<string, unknown>) {
+  const { data } = await banco().from("cartas").select("*").eq("id", id).eq("status", "disponivel").maybeSingle();
+  if (!data) return erro("Essa carta não está mais disponível. Escolha outra.");
+  const c = data as Carta;
+  const falha = await gravar({
+    ...contato, email: "", rota: "C", nota: 0, motivo: null, alertas: [], carta_max: c.credito,
+    respostas: {
+      Carta: c.codigo || c.id,
+      Objetivo: TIPOS[c.tipo],
+      "Crédito": reais(Number(c.credito)),
+      Entrada: c.entrada === null ? "Sob consulta" : reais(Number(c.entrada)),
+      Parcelas: `${c.parcelas}x ${reais(Number(c.parcela))}`,
+      Administradora: c.administradora || "-",
+    },
+  });
+  return falha ?? Response.json({ ok: true });
 }
 
 // Os valores da carta e da parcela são refeitos aqui, com as regras publicadas.

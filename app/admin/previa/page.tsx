@@ -2,6 +2,7 @@ import EdicaoNaPrevia from "@/components/EdicaoNaPrevia";
 import Landing from "@/components/Landing";
 import Site from "@/components/Site";
 import { conteudoPadrao, normalizar } from "@/lib/content";
+import { cartasDisponiveis } from "@/lib/conteudo-servidor";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 
 export default async function Previa({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
@@ -11,7 +12,7 @@ export default async function Previa({ searchParams }: { searchParams: Promise<{
   const c = data ? normalizar(data.rascunho) : conteudoPadrao;
   return (
     <>
-      {lp ? <Landing c={c} editar /> : <Site c={c} editar />}
+      {lp ? <Landing c={c} cartas={await cartasDisponiveis()} editar /> : <Site c={c} editar />}
       <EdicaoNaPrevia />
     </>
   );

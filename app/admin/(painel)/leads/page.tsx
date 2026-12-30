@@ -21,6 +21,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <Link href="/admin/leads?rota=A" className={rota === "A" ? "on" : ""}>Qualificados</Link>
         <Link href="/admin/leads?rota=D" className={rota === "D" ? "on" : ""}>Não qualificados</Link>
         <Link href="/admin/leads?rota=S" className={rota === "S" ? "on" : ""}>Simulações (LP)</Link>
+        <Link href="/admin/leads?rota=C" className={rota === "C" ? "on" : ""}>Cartas contempladas</Link>
         {Object.entries(STATUS).map(([k, l]) => <Link key={k} href={`/admin/leads?status=${k}`} className={status === k ? "on" : ""}>{l}</Link>)}
         <a href="/admin/leads/csv" download>Baixar planilha (CSV)</a>
       </nav>
@@ -28,7 +29,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
       {leads.map((l) => (
         <article className="lead card" key={l.id}>
           <div className="lead-topo">
-            <span className={`etiqueta ${l.rota === "A" ? "a" : ""}`}>{ROTAS[l.rota]}{l.rota !== "S" && ` · ${l.nota}`}</span>
+            <span className={`etiqueta ${l.rota === "A" ? "a" : ""}`}>{ROTAS[l.rota]}{(l.rota === "A" || l.rota === "D") && ` · ${l.nota}`}</span>
             <b>{l.nome}</b>
             <a href={`https://wa.me/${l.telefone}`} target="_blank" rel="noopener">WhatsApp {l.telefone}</a>
             {l.email && <a href={`mailto:${l.email}`}>{l.email}</a>}
