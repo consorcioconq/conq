@@ -57,7 +57,7 @@ export default function Contempladas({ c, cartas, editar = false }: { c: Conteud
   const campo = (caminho: string) => ed(`contempladas.${caminho}`);
   const [tipo, setTipo] = useState<Tipo>("todos");
   const [f, setF] = useState(VAZIO);
-  const [ordem, setOrdem] = useState<keyof typeof ORDENS>("entrada");
+  const [ordem, setOrdem] = useState<keyof typeof ORDENS>(() => (cartas.some((x) => x.entrada !== null) ? "entrada" : "menor"));
   const [limite, setLimite] = useState(PAGINA);
   const [escolhida, setEscolhida] = useState<Carta | null>(null);
   const [busca, setBusca] = useState<{ tipo: Carta["tipo"]; credito: number }>({ tipo: "imovel", credito: 0 });
@@ -66,6 +66,8 @@ export default function Contempladas({ c, cartas, editar = false }: { c: Conteud
   const [maisFiltros, setMaisFiltros] = useState(false);
   const escondidos = [f.parcela, f.entrada, f.administradora].filter(Boolean).length;
   const filtrar = (novo: Partial<typeof VAZIO>) => { setF((a) => ({ ...a, ...novo })); setLimite(PAGINA); };
+  // Com a entrada sob consulta, não há o que filtrar nem ordenar por ela.
+  const temEntrada = cartas.some((x) => x.entrada !== null);
   const administradoras = [...new Set(cartas.map((x) => x.administradora).filter(Boolean))].sort();
   // "Crédito desejado" aceita cartas até 20% acima: raramente existe uma no valor exato.
   const vistas = cartas.filter((x) =>
@@ -145,11 +147,11 @@ export default function Contempladas({ c, cartas, editar = false }: { c: Conteud
             <div className="ct-campos">
               <Dinheiro rotulo="Crédito desejado" valor={f.credito} mudar={(credito) => filtrar({ credito })} exemplo="R$ 300.000" />
               <Dinheiro rotulo="Parcela até" valor={f.parcela} mudar={(parcela) => filtrar({ parcela })} exemplo="R$ 2.000" />
-              <Dinheiro rotulo="Entrada até" valor={f.entrada} mudar={(entrada) => filtrar({ entrada })} exemplo="O que você tem" />
-              <label>Ordenar por<select value={ordem} onChange={(e) => setOrdem(e.target.value as keyof typeof ORDENS)}>{Object.entries(ORDENS).map(([k, [nome]]) => <option key={k} value={k}>{nome}</option>)}</select></label>
+              {temEntrada && <Dinheiro rotulo="Entrada até" valor={f.entrada} mudar={(entrada) => filtrar({ entrada })} exemplo="O que você tem" />}
+              <label>Ordenar por<select value={ordem} onChange={(e) => setOrdem(e.target.value as keyof typeof ORDENS)}>{Object.entries(ORDENS).filter(([k]) => temEntrada || k !== "entrada").map(([k, [nome]]) => <option key={k} value={k}>{nome}</option>)}</select></label>
             </div>
             <button type="button" className="ct-abrir" aria-expanded={maisFiltros} onClick={() => setMaisFiltros(!maisFiltros)}>
-              {maisFiltros ? "Menos filtros" : `Mais filtros (parcela, entrada, administradora)${escondidos ? ` · ${escondidos} em uso` : ""}`}
+              {maisFiltros ? "Menos filtros" : `Mais filtros (parcela, ${temEntrada ? "entrada, " : ""}administradora)${escondidos ? ` · ${escondidos} em uso` : ""}`}
             </button>
             {administradoras.length > 0 && (
               <div className="ct-adm">

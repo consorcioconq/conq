@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaContempladas() {
-  const [c, cartas] = await Promise.all([publicado(), cartasDisponiveis()]);
+  const c = await publicado();
+  const cartas = await cartasDisponiveis(c.contempladas.entrada === "valor");
   return <Contempladas c={c} cartas={cartas} />;
 }

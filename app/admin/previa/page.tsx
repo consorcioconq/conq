@@ -14,17 +14,18 @@ export default async function Previa({ searchParams }: { searchParams: Promise<{
   const { data } = await sb.from("conteudo").select("rascunho").eq("id", "site").maybeSingle();
   const c = data ? normalizar(data.rascunho) : conteudoPadrao;
   // "demo" mostra o rascunho com as cartas de demonstração.
-  const cartas = async () => (demo ? cartasDeDemonstracao(await cartasDisponiveis()) : cartasDisponiveis());
+  const publicas = () => cartasDisponiveis(c.contempladas.entrada === "valor");
+  const cartas = async () => (demo ? cartasDeDemonstracao(await publicas()) : publicas());
   const aviso = demo && <AvisoDemonstracao />;
   if (pagina === "contempladas") {
     if (ver || demo) return <><Contempladas c={c} cartas={await cartas()} />{aviso}</>;
-    return <><Contempladas c={c} cartas={await cartasDisponiveis()} editar /><EdicaoNaPrevia /></>;
+    return <><Contempladas c={c} cartas={await publicas()} editar /><EdicaoNaPrevia /></>;
   }
   // "ver" mostra o rascunho como o visitante veria, sem as marcas de edição.
   if (lp && ver) return <><Landing c={c} cartas={await cartas()} />{aviso}</>;
   return (
     <>
-      {lp ? <Landing c={c} cartas={await cartasDisponiveis()} editar /> : <Site c={c} editar />}
+      {lp ? <Landing c={c} cartas={await publicas()} editar /> : <Site c={c} editar />}
       <EdicaoNaPrevia />
     </>
   );

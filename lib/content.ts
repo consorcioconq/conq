@@ -249,6 +249,8 @@ export const conteudoPadrao = {
     cartasDestaque: "agora",
     cartasTexto: "Filtre pelo que cabe no seu bolso. O consultor confirma a disponibilidade antes de qualquer pagamento.",
     botaoCarta: "Consulte",
+    // "consulta" esconde do visitante o valor da entrada; "valor" mostra o que está cadastrado.
+    entrada: "consulta",
     nota: "Valores sujeitos a alteração e disponibilidade. A transferência da cota depende de análise e aprovação da administradora.",
     comparaTitulo: "Carta contemplada ou financiamento?",
     comparaDestaque: "financiamento",

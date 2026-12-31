@@ -69,7 +69,7 @@ export const PAINEIS: { id: string; nome: string; chave: string; campos: Campo[]
     { chave: "vantagens", rotulo: "Faixa de vantagens", tipo: "lista", item: "Vantagem", campos: [t("titulo", "Título"), t("texto", "Texto")] },
     t("sobreTitulo", "O que é: título"), t("sobreDestaque", "O que é: palavra destacada"), l("sobreTexto", "O que é: texto"),
     { chave: "sobre", rotulo: "O que é: quadros", tipo: "lista", item: "Quadro", campos: [t("titulo", "Título"), l("texto", "Texto")] },
-    t("cartasTitulo", "Cartas: título"), t("cartasDestaque", "Cartas: palavra destacada"), l("cartasTexto", "Cartas: texto"), t("botaoCarta", "Botão das cartas (vale aqui e na landing page)"), l("nota", "Cartas: aviso"),
+    t("cartasTitulo", "Cartas: título"), t("cartasDestaque", "Cartas: palavra destacada"), l("cartasTexto", "Cartas: texto"), t("botaoCarta", "Botão das cartas (vale aqui e na landing page)"), { chave: "entrada", rotulo: "Entrada nas cartas (vale aqui e na landing page)", tipo: "opcao", opcoes: [["consulta", "Sob consulta"], ["valor", "Mostrar o valor"]] }, l("nota", "Cartas: aviso"),
     t("comparaTitulo", "Comparação: título"), t("comparaDestaque", "Comparação: palavra destacada"),
     { chave: "compara", rotulo: "Comparação: linhas", tipo: "lista", item: "Linha", campos: [t("item", "Assunto"), t("carta", "Na carta contemplada"), t("financiamento", "No financiamento")] },
     t("passosTitulo", "Transferência: título"), t("passosDestaque", "Transferência: palavra destacada"), t("passosTexto", "Transferência: texto"),

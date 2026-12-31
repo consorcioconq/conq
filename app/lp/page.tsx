@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaVenda() {
-  const [c, cartas] = await Promise.all([publicado(), cartasDisponiveis()]);
+  const c = await publicado();
+  const cartas = await cartasDisponiveis(c.contempladas.entrada === "valor");
   return <Landing c={c} cartas={cartas} />;
 }
