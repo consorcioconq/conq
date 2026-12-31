@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/supabase-sessao";
 import { mudarStatus } from "../../acoes";
-import { ROTAS, STATUS, data, type Lead } from "../../comum";
+import { ROTAS, STATUS, data, emOrdem, mensagemPara, type Lead } from "../../comum";
 
 export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; rota?: string }> }) {
   const { status, rota } = await searchParams;
@@ -23,6 +23,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
         <Link href="/admin/leads?rota=S" className={rota === "S" ? "on" : ""}>Simulações (LP)</Link>
         <Link href="/admin/leads?rota=C" className={rota === "C" ? "on" : ""}>Cartas contempladas</Link>
         {Object.entries(STATUS).map(([k, l]) => <Link key={k} href={`/admin/leads?status=${k}`} className={status === k ? "on" : ""}>{l}</Link>)}
+        <Link href="/admin/leads/simulacoes">Todas as simulações geradas</Link>
         <a href="/admin/leads/csv" download>Baixar planilha (CSV)</a>
       </nav>
       {!leads.length && <p>Nenhum lead por aqui ainda.</p>}
@@ -31,7 +32,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           <div className="lead-topo">
             <span className={`etiqueta ${l.rota === "A" ? "a" : ""}`}>{ROTAS[l.rota]}{(l.rota === "A" || l.rota === "D") && ` · ${l.nota}`}</span>
             <b>{l.nome}</b>
-            <a href={`https://wa.me/${l.telefone}`} target="_blank" rel="noopener">WhatsApp {l.telefone}</a>
+            <a href={mensagemPara(l)} target="_blank" rel="noopener">Conversar no WhatsApp ({l.telefone})</a>
             {l.email && <a href={`mailto:${l.email}`}>{l.email}</a>}
             <span>{data(l.criado_em)}</span>
             <form action={mudarStatus}>
@@ -45,7 +46,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<{ 
           <details>
             <summary>Ver respostas</summary>
             <dl>
-              {Object.entries(l.respostas).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+              {emOrdem(l.respostas).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
               {l.carta_max && <div><dt>Carta estimada</dt><dd>{Number(l.carta_max).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd></div>}
               {l.motivo && <div><dt>Motivo</dt><dd>{l.motivo}</dd></div>}
               {l.alertas.length > 0 && <div><dt>Alertas</dt><dd>{l.alertas.join(", ")}</dd></div>}

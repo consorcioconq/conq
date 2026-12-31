@@ -28,3 +28,7 @@ export function lerCarta(campos: string[]): NovaCarta | null {
   if (!t || !c || !n || !Number.isInteger(n) || !p) return null;
   return { tipo: t, credito: c, entrada: numero(entrada), parcelas: n, parcela: p, administradora: administradora.slice(0, 60), codigo: codigo.slice(0, 40) };
 }
+
+// Mensagem que o interessado numa carta já encontra escrita no WhatsApp.
+export const mensagemDaCarta = (c: Carta) =>
+  `Olá! Tenho interesse na carta contemplada: ${TIPOS[c.tipo].toLowerCase()}, crédito de ${reais(c.credito)}, ${c.entrada === null ? "entrada sob consulta" : `entrada de ${reais(c.entrada)}`}, ${c.parcelas}x de ${reais(c.parcela)}${c.codigo ? `, cód. ${c.codigo}` : ""}.`;

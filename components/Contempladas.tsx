@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { reais, TIPOS, type Carta } from "@/lib/cartas";
+import { gerarCSS, marcas } from "@/lib/estilos";
 import type { Conteudo } from "@/lib/content";
 import Administradora from "./Administradora";
+import CartaContemplada from "./CartaContemplada";
 import Destaque from "./Destaque";
 import Faixa from "./Faixa";
 import Icone from "./Icone";
@@ -28,10 +30,10 @@ function Dinheiro({ rotulo, valor, mudar, exemplo }: { rotulo: string; valor: nu
 }
 
 // Cada peça marcada com data-rev fica guardada até chegar na tela, e então entra.
-function useRevelar(mudou: string) {
+function useRevelar(mudou: string, parado: boolean) {
   const raiz = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (parado || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const obs = new IntersectionObserver((itens) => {
       // As que chegam juntas entram em fila.
       itens.filter((i) => i.isIntersecting).forEach((i, n) => {
@@ -48,8 +50,11 @@ function useRevelar(mudou: string) {
 }
 
 // Página própria das cartas contempladas, para anunciar separada do site e da landing page.
-export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta[] }) {
+export default function Contempladas({ c, cartas, editar = false }: { c: Conteudo; cartas: Carta[]; editar?: boolean }) {
   const p = c.contempladas;
+  // Na prévia do editor, cada texto, foto e seção leva a marca do campo correspondente.
+  const { ed, est } = marcas(c.estilos, editar);
+  const campo = (caminho: string) => ed(`contempladas.${caminho}`);
   const [tipo, setTipo] = useState<Tipo>("todos");
   const [f, setF] = useState(VAZIO);
   const [ordem, setOrdem] = useState<keyof typeof ORDENS>("entrada");
@@ -57,6 +62,9 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
   const [escolhida, setEscolhida] = useState<Carta | null>(null);
   const [busca, setBusca] = useState<{ tipo: Carta["tipo"]; credito: number }>({ tipo: "imovel", credito: 0 });
 
+  // No celular os filtros menos usados ficam recolhidos.
+  const [maisFiltros, setMaisFiltros] = useState(false);
+  const escondidos = [f.parcela, f.entrada, f.administradora].filter(Boolean).length;
   const filtrar = (novo: Partial<typeof VAZIO>) => { setF((a) => ({ ...a, ...novo })); setLimite(PAGINA); };
   const administradoras = [...new Set(cartas.map((x) => x.administradora).filter(Boolean))].sort();
   // "Crédito desejado" aceita cartas até 20% acima: raramente existe uma no valor exato.
@@ -69,7 +77,7 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
   ).sort(ORDENS[ordem][1]);
   const zap = linkWhatsApp(c.site.whatsapp, "Olá! Quero saber sobre cartas contempladas.");
 
-  const raiz = useRevelar(vistas.slice(0, limite).map((x) => x.id).join() + tipo + ordem + f.administradora);
+  const raiz = useRevelar(vistas.slice(0, limite).map((x) => x.id).join() + tipo + ordem + f.administradora, editar);
 
   function buscar(e: React.FormEvent) {
     e.preventDefault();
@@ -81,6 +89,7 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
   return (
     <div className="ct" ref={raiz}>
       <Tema tema={c.tema} />
+      <style id="conq-estilos" dangerouslySetInnerHTML={{ __html: gerarCSS(c.estilos) }} />
       <header className="ct-topo">
         <div className="ct-largura">
           <Link href="/contempladas" aria-label="CONQ, cartas contempladas"><img src="/brand/conq-logo-white.svg" alt="CONQ" /></Link>
@@ -91,24 +100,24 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
         </div>
       </header>
 
-      <section className="ct-capa" data-secao="ct-topo">
-        {p.fundo.imagem && <img src={p.fundo.imagem} alt="" />}
+      <section className="ct-capa" data-secao="ct-topo" {...est("secao:contempladas.topo")}>
+        {p.fundo.imagem && <img src={p.fundo.imagem} alt="" data-ed-img={editar ? "contempladas.fundo.imagem" : undefined} />}
         <div className="ct-largura">
           <div>
-            <span className="ct-selo">{p.selo}</span>
-            <h1><Destaque texto={p.titulo} palavra={p.destaque} /></h1>
-            <p>{p.texto}</p>
+            <span className="ct-selo" {...campo("selo")}>{p.selo}</span>
+            <h1 {...campo("titulo")}><Destaque texto={p.titulo} palavra={p.destaque} /></h1>
+            <p {...campo("texto")}>{p.texto}</p>
           </div>
           <div className="ct-giro">
           <form className="ct-busca" onSubmit={buscar}>
-            <h2>{p.buscaTitulo}</h2>
+            <h2 {...campo("buscaTitulo")}>{p.buscaTitulo}</h2>
             <div className="ct-tipos">
               {(["imovel", "carro"] as const).map((k) => (
                 <button key={k} type="button" aria-pressed={busca.tipo === k} onClick={() => setBusca({ ...busca, tipo: k })}><Icone nome={k === "imovel" ? "casa" : "carro"} />{TIPOS[k]}</button>
               ))}
             </div>
             <Dinheiro rotulo="Crédito que você procura" valor={busca.credito} mudar={(credito) => setBusca({ ...busca, credito })} exemplo="R$ 300.000" />
-            <button className="btn" data-track="contempladas-busca">{p.buscaBotao} <span aria-hidden="true">→</span></button>
+            <button className="btn" data-track="contempladas-busca"><span {...campo("buscaBotao")}>{p.buscaBotao}</span> <span aria-hidden="true">→</span></button>
           </form>
           {/* Verso com a marca: aparece só na chegada, enquanto o cartão vira. */}
           <div className="bilhete-verso" aria-hidden="true"><img src="/brand/conq-logo-white.svg" alt="" /></div>
@@ -116,20 +125,20 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
         </div>
       </section>
 
-      <ul className="ct-faixa ct-largura">{p.vantagens.map((v, i) => <li key={i} data-rev="sobe"><b>{v.titulo}</b><small>{v.texto}</small></li>)}</ul>
+      <ul className="ct-faixa ct-largura">{p.vantagens.map((v, i) => <li key={i} data-rev="sobe"><b {...campo(`vantagens.${i}.titulo`)}>{v.titulo}</b><small {...campo(`vantagens.${i}.texto`)}>{v.texto}</small></li>)}</ul>
 
-      <section className="ct-secao ct-largura" id="o-que-e" data-secao="ct-o-que-e">
-        <h2 data-rev="esquerda"><Destaque texto={p.sobreTitulo} palavra={p.sobreDestaque} /></h2>
-        <p className="ct-intro" data-rev="sobe">{p.sobreTexto}</p>
-        <div className="ct-trio">{p.sobre.map((s, i) => <article key={i} data-rev="vira"><em>{i + 1}</em><h3>{s.titulo}</h3><p>{s.texto}</p></article>)}</div>
+      <section className="ct-secao ct-largura" id="o-que-e" data-secao="ct-o-que-e" {...est("secao:contempladas.sobre")}>
+        <h2 data-rev="esquerda" {...campo("sobreTitulo")}><Destaque texto={p.sobreTitulo} palavra={p.sobreDestaque} /></h2>
+        <p className="ct-intro" data-rev="sobe" {...campo("sobreTexto")}>{p.sobreTexto}</p>
+        <div className="ct-trio">{p.sobre.map((s, i) => <article key={i} data-rev="vira"><em>{i + 1}</em><h3 {...campo(`sobre.${i}.titulo`)}>{s.titulo}</h3><p {...campo(`sobre.${i}.texto`)}>{s.texto}</p></article>)}</div>
       </section>
 
-      <section className="ct-vitrine" id="cartas" data-secao="ct-cartas">
+      <section className="ct-vitrine" id="cartas" data-secao="ct-cartas" {...est("secao:contempladas.cartas")}>
         <div className="ct-largura">
-          <h2 data-rev="esquerda"><Destaque texto={p.cartasTitulo} palavra={p.cartasDestaque} /></h2>
-          <p className="ct-intro" data-rev="sobe">{p.cartasTexto}</p>
+          <h2 data-rev="esquerda" {...campo("cartasTitulo")}><Destaque texto={p.cartasTitulo} palavra={p.cartasDestaque} /></h2>
+          <p className="ct-intro" data-rev="sobe" {...campo("cartasTexto")}>{p.cartasTexto}</p>
 
-          <div className="ct-filtros" data-rev="sobe">
+          <div className={maisFiltros ? "ct-filtros aberto" : "ct-filtros"} data-rev="sobe">
             <div className="ct-tipos">
               {(["todos", "imovel", "carro"] as const).map((k) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => { setTipo(k); setLimite(PAGINA); }}>{k === "todos" ? "Todas" : TIPOS[k]}</button>)}
             </div>
@@ -139,6 +148,9 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
               <Dinheiro rotulo="Entrada até" valor={f.entrada} mudar={(entrada) => filtrar({ entrada })} exemplo="O que você tem" />
               <label>Ordenar por<select value={ordem} onChange={(e) => setOrdem(e.target.value as keyof typeof ORDENS)}>{Object.entries(ORDENS).map(([k, [nome]]) => <option key={k} value={k}>{nome}</option>)}</select></label>
             </div>
+            <button type="button" className="ct-abrir" aria-expanded={maisFiltros} onClick={() => setMaisFiltros(!maisFiltros)}>
+              {maisFiltros ? "Menos filtros" : `Mais filtros (parcela, entrada, administradora)${escondidos ? ` · ${escondidos} em uso` : ""}`}
+            </button>
             {administradoras.length > 0 && (
               <div className="ct-adm">
                 <span>Administradora</span>
@@ -160,48 +172,38 @@ export default function Contempladas({ c, cartas }: { c: Conteudo; cartas: Carta
 
           <ul className="ct-grade" key={`${tipo}-${ordem}-${f.administradora}`}>
             {vistas.slice(0, limite).map((x) => (
-              <li key={x.id} data-rev="vira">
-                <span className="ct-tipo"><Icone nome={x.tipo === "imovel" ? "casa" : "carro"} />{TIPOS[x.tipo]}</span>
-                <small>Crédito</small>
-                <strong>{reais(x.credito)}</strong>
-                <dl>
-                  <div><dt>Entrada</dt><dd>{x.entrada === null ? "Sob consulta" : reais(x.entrada)}</dd></div>
-                  <div><dt>Parcelas</dt><dd>{x.parcelas}x {reais(x.parcela)}</dd></div>
-                  <div><dt>Prazo restante</dt><dd>{x.parcelas} meses</dd></div>
-                  <div><dt>Administradora</dt><dd><Administradora nome={x.administradora} extras={p.administradoras} /></dd></div>
-                </dl>
-                {x.codigo && <em>Cód. {x.codigo}</em>}
-                <button type="button" className="btn" data-track="carta-interesse" onClick={() => setEscolhida(x)}>{p.botaoCarta} <span aria-hidden="true">→</span></button>
+              <li key={x.id} className="carta-base" data-rev="vira" data-carta={editar ? x.id : undefined} data-track="carta-interesse" onClick={() => !editar && setEscolhida(x)} {...est("cartao:lp.carta")}>
+                <CartaContemplada carta={x} botao={p.botaoCarta} extras={p.administradoras} estilos={c.estilos} editar={editar} whatsapp={c.site.whatsapp} />
               </li>
             ))}
           </ul>
           {vistas.length > limite && <button type="button" className="ct-mais" onClick={() => setLimite(limite + PAGINA)}>Ver mais cartas</button>}
           {!vistas.length && zap && <a className="btn zap ct-pedir" href={zap} target="_blank" rel="noopener" data-track="whatsapp">Pedir uma carta no WhatsApp</a>}
-          <p className="ct-nota">{p.nota}</p>
+          <p className="ct-nota" {...campo("nota")}>{p.nota}</p>
         </div>
       </section>
 
-      <section className="ct-secao ct-largura" data-secao="ct-comparacao">
-        <h2 data-rev="esquerda"><Destaque texto={p.comparaTitulo} palavra={p.comparaDestaque} /></h2>
+      <section className="ct-secao ct-largura" data-secao="ct-comparacao" {...est("secao:contempladas.comparacao")}>
+        <h2 data-rev="esquerda" {...campo("comparaTitulo")}><Destaque texto={p.comparaTitulo} palavra={p.comparaDestaque} /></h2>
         <table className="ct-tabela">
           <thead><tr><th><span className="ct-oculto">Assunto</span></th><th>Carta contemplada</th><th>Financiamento</th></tr></thead>
-          <tbody>{p.compara.map((l, i) => <tr key={i} data-rev="sobe"><th scope="row">{l.item}</th><td>{l.carta}</td><td>{l.financiamento}</td></tr>)}</tbody>
+          <tbody>{p.compara.map((l, i) => <tr key={i} data-rev="sobe"><th scope="row" {...campo(`compara.${i}.item`)}>{l.item}</th><td {...campo(`compara.${i}.carta`)}>{l.carta}</td><td {...campo(`compara.${i}.financiamento`)}>{l.financiamento}</td></tr>)}</tbody>
         </table>
       </section>
 
-      <section className="ct-transfere" id="transferencia" data-secao="ct-transferencia">
+      <section className="ct-transfere" id="transferencia" data-secao="ct-transferencia" {...est("secao:contempladas.transferencia")}>
         <div className="ct-largura">
           <div>
-            <h2 data-rev="esquerda"><Destaque texto={p.passosTitulo} palavra={p.passosDestaque} /></h2>
-            <p>{p.passosTexto}</p>
+            <h2 data-rev="esquerda" {...campo("passosTitulo")}><Destaque texto={p.passosTitulo} palavra={p.passosDestaque} /></h2>
+            <p {...campo("passosTexto")}>{p.passosTexto}</p>
           </div>
-          <ol data-rev="linha">{p.passos.map((s, i) => <li key={i} data-rev="direita"><em>{i + 1}</em><div><b>{s.titulo}</b><p>{s.texto}</p></div></li>)}</ol>
+          <ol data-rev="linha">{p.passos.map((s, i) => <li key={i} data-rev="direita"><em>{i + 1}</em><div><b {...campo(`passos.${i}.titulo`)}>{s.titulo}</b><p {...campo(`passos.${i}.texto`)}>{s.texto}</p></div></li>)}</ol>
         </div>
       </section>
 
-      <section className="ct-secao ct-largura ct-duvidas" id="duvidas" data-secao="ct-duvidas">
-        <h2 data-rev="sobe"><Destaque texto={p.duvidasTitulo} palavra={p.duvidasDestaque} /></h2>
-        {p.duvidas.map((d, i) => <details key={i} data-rev="sobe"><summary>{d.pergunta}</summary><p>{d.resposta}</p></details>)}
+      <section className="ct-secao ct-largura ct-duvidas" id="duvidas" data-secao="ct-duvidas" {...est("secao:contempladas.duvidas")}>
+        <h2 data-rev="sobe" {...campo("duvidasTitulo")}><Destaque texto={p.duvidasTitulo} palavra={p.duvidasDestaque} /></h2>
+        {p.duvidas.map((d, i) => <details key={i} data-rev="sobe" open={editar || undefined}><summary {...campo(`duvidas.${i}.pergunta`)}>{d.pergunta}</summary><p {...campo(`duvidas.${i}.resposta`)}>{d.resposta}</p></details>)}
         {zap && <a className="btn zap" href={zap} target="_blank" rel="noopener" data-track="whatsapp">Falar no WhatsApp</a>}
       </section>
 

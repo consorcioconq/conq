@@ -293,7 +293,7 @@ function Tela({ c, cartas = [], editar = false, fixa, rotulo, semTopo, rolando, 
 
         {abas.includes("cartas") && (
           <section {...painel("cartas")} className="lpu-cartas">
-            {aba === "cartas" && <Cartas extras={c.contempladas.administradoras} virar={!viuCartas && !editar} cartas={cartas} lp={lp} whatsapp={c.site.whatsapp} estilos={c.estilos} editar={editar} />}
+            {aba === "cartas" && <Cartas botao={c.contempladas.botaoCarta} extras={c.contempladas.administradoras} virar={!viuCartas && !editar} cartas={cartas} lp={lp} whatsapp={c.site.whatsapp} estilos={c.estilos} editar={editar} />}
           </section>
         )}
 
@@ -337,8 +337,7 @@ function Tela({ c, cartas = [], editar = false, fixa, rotulo, semTopo, rolando, 
         <div className="lpu-vira">
         <div className="lpu-cartao">
           <section {...painel("simular")}>
-            {(!rolando || fixa === "simular") && <SimuladorRapido dados={c.simulador} textos={lp} whatsapp={c.site.whatsapp} editar={editar} estilos={c.estilos} onTipo={setTipo} pedido={pedido}
-              cartas={abas.includes("cartas") ? cartas : []} extras={c.contempladas.administradoras} />}
+            {(!rolando || fixa === "simular") && <SimuladorRapido dados={c.simulador} textos={lp} whatsapp={c.site.whatsapp} editar={editar} estilos={c.estilos} onTipo={setTipo} pedido={pedido} />}
           </section>
 
         </div>

@@ -184,12 +184,13 @@ export const conteudoPadrao = {
     // Opção do simulador para quem já tem um valor: cruza com as cartas cadastradas.
     recursos: {
       rotulo: "Tenho recursos próprios",
-      campo: "Quanto você tem disponível?",
+      campo: "Sua entrada",
       analisando: "Analisando o seu perfil...",
-      achou: "Existe uma cota para o seu perfil!",
-      achouTexto: "Com alta probabilidade de aprovação.",
-      botao: "Quero ver essa carta",
-      nada: "Ainda não há uma cota pronta para esse valor. Um consultor pode buscar uma para você.",
+      achou: "Existe uma carta que se encaixa no seu perfil!",
+      achouTexto: "Fale com um consultor para saber qual é.",
+      botao: "Iniciar conversa",
+      contato: "Me chamem depois",
+      selo: "Plano sob medida",
     },
     passosTitulo: "Do clique à conquista.",
     passosDestaque: "conquista",
@@ -247,7 +248,7 @@ export const conteudoPadrao = {
     cartasTitulo: "Cartas disponíveis agora.",
     cartasDestaque: "agora",
     cartasTexto: "Filtre pelo que cabe no seu bolso. O consultor confirma a disponibilidade antes de qualquer pagamento.",
-    botaoCarta: "Tenho interesse",
+    botaoCarta: "Consulte",
     nota: "Valores sujeitos a alteração e disponibilidade. A transferência da cota depende de análise e aprovação da administradora.",
     comparaTitulo: "Carta contemplada ou financiamento?",
     comparaDestaque: "financiamento",
@@ -328,6 +329,15 @@ export function normalizar(dado: unknown): Conteudo {
     if (c.lp.abas.video === "Vídeo") c.lp.abas = { ...c.lp.abas, video: conteudoPadrao.lp.abas.video };
     if (c.lp.exemplo.titulo === "A casa do vídeo no consórcio") c.lp.exemplo = { ...c.lp.exemplo, titulo: conteudoPadrao.lp.exemplo.titulo };
   }
+  // O aviso de carta mostrava os valores; os textos padrão daquela versão são trocados.
+  const antigos = { achou: "Existe uma cota para o seu perfil!", achouTexto: "Com alta probabilidade de aprovação.", botao: "Quero ver essa carta" };
+  for (const [k, v] of Object.entries(antigos) as [keyof typeof antigos, string][]) if (c.lp.recursos[k] === v) c.lp.recursos = { ...c.lp.recursos, [k]: conteudoPadrao.lp.recursos[k] };
+  // Os dois botões ficam lado a lado e pedem um texto curto.
+  if (c.lp.recursos.contato === "Prefiro que entrem em contato") c.lp.recursos = { ...c.lp.recursos, contato: conteudoPadrao.lp.recursos.contato };
+  // O valor passou a ser descontado da carta, como entrada.
+  if (["Quanto você tem disponível?", "Quanto você tem de entrada?"].includes(c.lp.recursos.campo)) c.lp.recursos = { ...c.lp.recursos, campo: conteudoPadrao.lp.recursos.campo };
+  // Texto padrão anterior do botão das cartas.
+  if (c.contempladas.botaoCarta === "Tenho interesse") c.contempladas = { ...c.contempladas, botaoCarta: conteudoPadrao.contempladas.botaoCarta };
   // As chaves dos estilos são livres, então têm a própria limpeza.
   c.estilos = limparEstilos((dado as Partial<Conteudo> | null)?.estilos);
   // Cada seção aparece exatamente uma vez, com um layout que existe.

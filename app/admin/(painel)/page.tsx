@@ -38,7 +38,7 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
     ordem.map((k) => ({ rotulo: nomes[k] ?? k, total: itens.find((i) => i.rotulo === k)?.total ?? 0 }));
   const etapas = ["inicio", ...perguntas.map((p) => p.id), "contato", "resultado"];
   const nomes = { inicio: "Abriu o diagnóstico", contato: "Formulário de contato", resultado: "Viu o resultado", ...Object.fromEntries(perguntas.map((p) => [p.id, p.rotulo])) };
-  const funilLp = { "lp-inicio": "Abriu a landing page", "lp-valores": "Mexeu na simulação", "lp-contato": "Pediu a proposta", "lp-enviado": "Enviou o contato" };
+  const funilLp = { "lp-inicio": "Abriu a landing page", "lp-valores": "Mexeu na simulação", "lp-resultado": "Viu o bilhete", "lp-contato": "Pediu contato", "lp-enviado": "Enviou o contato" };
   const maiorDia = Math.max(1, ...m.por_dia.map((d) => d.total));
   const numeros = [
     ["Visitantes", m.visitantes], ["Visitas", m.sessoes], ["Páginas vistas", m.paginas_vistas],

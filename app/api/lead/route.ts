@@ -2,7 +2,7 @@ import { reais, TIPOS, type Carta } from "@/lib/cartas";
 import { ativas, type Respostas } from "@/lib/perguntas";
 import { publicado } from "@/lib/conteudo-servidor";
 import { pontuar } from "@/lib/pontuacao";
-import { calcular } from "@/lib/simulacao";
+import { detalhar } from "@/lib/simulacao-servidor";
 import { banco } from "@/lib/supabase-servidor";
 
 const erro = (mensagem: string, status = 400) => Response.json({ erro: mensagem }, { status });
@@ -83,29 +83,14 @@ async function gravarPedidoDeCarta(id: string, recursos: unknown, contato: Recor
   return falha ?? Response.json({ ok: true });
 }
 
-// Os valores da carta e da parcela são refeitos aqui, com as regras publicadas.
+// Os valores são refeitos no servidor, com as regras publicadas.
 async function gravarSimulacao(s: Record<string, unknown>, contato: Record<string, unknown>) {
-  const { simulador } = await publicado();
-  const tipo = s.tipo === "carro" ? "carro" : "imovel";
-  const modo = s.modo === "parcela" ? "parcela" : "bem";
-  const faixa = simulador[tipo];
-  const dentro = (v: unknown, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : null);
-  const valor = modo === "bem" ? dentro(s.valor, faixa.bemMin, faixa.bemMax) : dentro(s.valor, faixa.parcelaMin, faixa.parcelaMax);
-  const prazo = dentro(s.prazo, Math.max(1, faixa.prazoMin), Math.max(1, faixa.prazoMax));
-  if (valor === null || prazo === null) return erro("Refaça a simulação.");
-  const r = calcular(simulador.taxaAdm, simulador.parcelaReduzida, modo, valor, prazo);
-  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const sim = detalhar(s, (await publicado()).simulador);
+  if (!sim) return erro("Refaça a simulação.");
+  const codigo = typeof s.codigo === "string" && /^CQ-[A-Z2-9]{5}$/.test(s.codigo) ? s.codigo : "";
   const falha = await gravar({
-    ...contato, email: "", rota: "S", nota: 0, motivo: null, alertas: [], carta_max: Math.round(r.carta),
-    respostas: {
-      Objetivo: tipo === "carro" ? "Carro" : "Imóvel",
-      "Simulou por": modo === "bem" ? "Valor do bem" : "Parcela",
-      "Carta de crédito": brl(r.carta),
-      Prazo: `${prazo} meses`,
-      "Parcela até a contemplação": brl(r.reduzida),
-      "Parcela depois": brl(r.cheia),
-      ...proprios(s.recursos),
-    },
+    ...contato, email: "", rota: "S", nota: 0, motivo: null, alertas: [], carta_max: sim.carta,
+    respostas: { ...sim.itens, ...(codigo ? { "Código": codigo } : {}) },
   });
   return falha ?? Response.json({ ok: true });
 }

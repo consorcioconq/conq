@@ -979,14 +979,6 @@ form.rapido-tela .erro:empty { display: none; }
 .cartas-faixa li:last-child { margin-right: auto; }
 .carta-tipo { display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: .72rem; font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--red) 9%, #fff); }
 .carta-tipo svg { width: 15px; height: 15px; }
-.cartas-faixa li small { color: var(--muted); font-size: .74rem; }
-.cartas-faixa strong { font-size: clamp(1.6rem, 4.6vh, 2.3rem); line-height: 1.1; color: var(--red); }
-.cartas-faixa dl { align-self: stretch; margin: 8px 0 10px; border-top: 1px solid var(--line); }
-.cartas-faixa dl div { display: flex; justify-content: space-between; gap: 10px; padding-block: clamp(3px, .9vh, 7px); font-size: .82rem; border-bottom: 1px solid var(--line); }
-.cartas-faixa dt { color: var(--muted); }
-.cartas-faixa dd { margin: 0; font-weight: 700; text-align: right; }
-.cartas-faixa li .btn { align-self: stretch; margin-top: auto; padding-block: 11px; }
-.cartas-faixa em { font-size: .68rem; font-style: normal; color: var(--muted); }
 .cartas-seta { flex: none; width: 42px; height: 42px; border-radius: 50%; color: #fff; font-size: 1.6rem; line-height: 1; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .25); transition: background-color .2s, color .2s; }
 .cartas-seta:hover { background: #fff; color: var(--red); }
 .cartas-nota { max-width: 560px; font-size: .72rem; text-align: center; color: rgb(255 255 255 / .75); }
@@ -1023,10 +1015,6 @@ form.rapido-tela .erro:empty { display: none; }
   .cartas-faixa ul { padding-block: 6px 12px; }
   .carta-frente { padding: 12px 18px; gap: 1px; }
   .carta-tipo { display: none; }
-  .cartas-faixa strong { font-size: 1.7rem; }
-  .cartas-faixa dl { margin: 4px 0 8px; }
-  .cartas-faixa dl div { padding-block: 3px; font-size: .78rem; }
-  .cartas-faixa li .btn { padding-block: 8px; }
   .cartas-nota { max-width: none; }
   .lpu-cartas > .btn.zap { padding-block: 7px; }
 }
@@ -1104,7 +1092,6 @@ form.rapido-tela .erro:empty { display: none; }
 .recursos-analise li { animation: pergunta-entra .4s both; }
 .recursos-analise li::before { content: "✓ "; color: var(--red); font-weight: 700; }
 .recursos-analise span { width: 100%; height: 6px; margin-top: 4px; border-radius: 99px; background: linear-gradient(var(--red), var(--red)) no-repeat, var(--line); animation: recursos-barra 2.7s ease-in-out both; }
-.recursos-nada { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: var(--bg); font-size: .84rem; text-align: center; }
 /* O botão "ganha energia": cresce, pulsa em ondas e recebe um clarão que passa. */
 .rapido button.btn.turbo { position: relative; overflow: hidden; isolation: isolate; animation: turbo-liga .7s cubic-bezier(.34, 1.8, .5, 1), turbo-onda 1.4s .7s ease-out infinite; }
 .rapido button.btn.turbo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .55) 50%, transparent 70%); translate: -100% 0; animation: turbo-clarao 1.4s .5s ease-in-out infinite; }
@@ -1113,7 +1100,7 @@ form.rapido-tela .erro:empty { display: none; }
 @keyframes turbo-liga { 0% { scale: .9; filter: brightness(1); } 55% { scale: 1.08; filter: brightness(1.5); } }
 @keyframes turbo-onda { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 65%, transparent), 0 8px 24px color-mix(in srgb, var(--red) 55%, transparent); } 70% { box-shadow: 0 0 0 14px transparent, 0 8px 30px color-mix(in srgb, var(--red) 75%, transparent); scale: 1.03; } to { box-shadow: 0 0 0 0 transparent, 0 8px 24px color-mix(in srgb, var(--red) 55%, transparent); } }
 @keyframes turbo-clarao { 60%, to { translate: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { .recursos, .recursos-analise i, .recursos-analise li, .recursos-analise span, .bilhete-giro, .bilhete-barra i, .bilhete, .bilhete::after, .bilhete-selo, .rapido button.btn.turbo, .rapido button.btn.turbo::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .recursos, .recursos-analise i, .recursos-analise li, .recursos-analise span, .bilhete-giro, .bilhete, .bilhete::after, .bilhete-selo, .rapido button.btn.turbo, .rapido button.btn.turbo::after { animation: none; } }
 /* Troca entre a simulação e os recursos próprios: a altura desliza e o conteúdo novo aparece aos poucos. O respiro evita cortar brilhos e sombras. */
 .suave { box-sizing: border-box; flex: none; overflow: hidden; margin: -12px; padding: 12px; transition: height .45s cubic-bezier(.22, 1, .36, 1); }
 .suave, .suave > div, .troca { display: flex; flex-direction: column; gap: inherit; }
@@ -1124,23 +1111,9 @@ form.rapido-tela .erro:empty { display: none; }
 /* Resultado: um bilhete da cota encontrada, que continua pulsando para chamar atenção. */
 .bilhete { position: relative; isolation: isolate; margin-top: 4px; border-radius: 22px; color: #fff; text-align: center; background: linear-gradient(150deg, color-mix(in srgb, var(--red) 88%, #fff), var(--red) 35%, var(--night)); backface-visibility: hidden; animation: bilhete-pulsa 1.8s 1.6s ease-out infinite; }
 .bilhete::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .22) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: -60% 0; animation: lpu-brilho 1s 1.3s ease-out backwards; }
-.bilhete-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; text-align: left; line-height: 1.25; border-radius: 22px 22px 0 0; background: rgb(0 0 0 / .22); }
-.bilhete-topo > span:last-child { display: grid; }
-.bilhete-topo b { font-size: .86rem; }
-.bilhete-topo small { font-size: .74rem; font-weight: 600; color: #7ef0a8; }
 .bilhete-selo { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #1faa53; animation: bilhete-selo 1.8s ease-out infinite; }
 .bilhete-selo svg { width: 18px; height: 18px; }
-.bilhete-credito { display: grid; padding: 8px 12px 10px; }
-.bilhete-credito small { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
-.bilhete-credito strong { font-size: 2.3rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 /* Picote: linha tracejada com um recorte de cada lado, da cor do cartão. */
-.bilhete dl { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 14px; padding-block: 10px; border-top: 2px dashed rgb(255 255 255 / .35); }
-.bilhete dl::before, .bilhete dl::after { content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: #fbf6f6; }
-.bilhete dl::before { left: -23px; }
-.bilhete dl::after { right: -23px; }
-.bilhete dl div + div { border-left: 1px solid rgb(255 255 255 / .2); }
-.bilhete dt { font-size: .7rem; opacity: .75; }
-.bilhete dd { margin: 0; font-size: .94rem; font-weight: 700; }
 @keyframes bilhete-pulsa { from { box-shadow: 0 0 0 0 rgb(31 170 83 / .7); } 75%, to { box-shadow: 0 0 0 11px rgb(31 170 83 / 0); } }
 @keyframes bilhete-selo { 0%, 100% { scale: 1; } 15% { scale: 1.18; } 30% { scale: 1; } }
 /* O bilhete chega virado, com a marca, e gira como os cartões da página. */
@@ -1150,14 +1123,6 @@ form.rapido-tela .erro:empty { display: none; }
 .bilhete-verso img { width: 52%; height: auto; }
 @keyframes bilhete-vira { 0% { transform: perspective(900px) rotateY(-180deg) scale(.6); } 35% { transform: perspective(900px) rotateY(-180deg) scale(1); } 100% { transform: perspective(900px) rotateY(0); } }
 /* Quanto do valor do visitante vai para a entrada. */
-.bilhete-cobre { margin: 0 14px; padding-block: 10px 14px; border-top: 1px solid rgb(255 255 255 / .2); font-size: .74rem; }
-.bilhete-cobre p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; text-align: left; color: #fff; }
-.bilhete-cobre p > span { opacity: .8; }
-.bilhete-cobre p > span.certo { opacity: 1; font-weight: 700; color: #7ef0a8; }
-.bilhete-cobre b { font-size: .84rem; }
-.bilhete-barra { display: block; height: 8px; margin-block: 6px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .22); }
-.bilhete-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1faa53, #7ef0a8); animation: bilhete-enche 1s 1.4s cubic-bezier(.22, 1, .36, 1) backwards; }
-@keyframes bilhete-enche { from { width: 0; } }
 
 /* Janela do pedido: a carta escolhida no alto, em vermelho, e o contato embaixo. */
 .carta-janela.pedido { width: min(440px, 100% - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden auto; border: 0; border-radius: 26px; background: #fdf9f9; color: var(--ink); scrollbar-width: thin; }
@@ -1233,13 +1198,6 @@ form.rapido-tela .erro:empty { display: none; }
 .ct-grade li:hover { translate: 0 -4px; border-color: var(--red); box-shadow: 0 18px 40px color-mix(in srgb, var(--red) 18%, transparent); }
 .ct-tipo { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; font-size: .72rem; font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--red) 9%, #fff); }
 .ct-tipo svg { width: 15px; height: 15px; }
-.ct-grade small { margin-top: 8px; color: var(--muted); font-size: .76rem; }
-.ct-grade strong { font-size: 2rem; line-height: 1.1; color: var(--red); font-variant-numeric: tabular-nums; }
-.ct-grade dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 6px; padding-top: 12px; border-top: 1px solid var(--line); }
-.ct-grade dt { font-size: .7rem; color: var(--muted); }
-.ct-grade dd { margin: 0; font-size: .88rem; font-weight: 700; overflow-wrap: anywhere; }
-.ct-grade em { font-size: .72rem; font-style: normal; color: var(--muted); }
-.ct-grade .btn { margin-top: auto; text-align: center; padding-block: 11px; font-size: .9rem; }
 .ct-mais { display: block; margin: 24px auto 0; padding: 12px 28px; border-radius: 99px; border: 2px solid var(--red); color: var(--red); font-weight: 700; }
 .ct-pedir { display: table; margin: 18px auto 0; }
 .ct-nota { margin-top: 22px; font-size: .76rem; color: var(--muted); text-align: center; }
@@ -1307,7 +1265,6 @@ form.rapido-tela .erro:empty { display: none; }
   .ct-grade li { padding: 16px 18px; }
   .ct .whats { width: 48px; height: 48px; right: 10px; bottom: 10px; }
   .ct .whats svg { width: 26px; height: 26px; }
-  .ct-grade .btn { width: calc(100% - 52px); }
 }
 
 /* Contempladas em movimento: o topo entra ao abrir; o resto, quando chega na tela. */
@@ -1337,7 +1294,6 @@ form.rapido-tela .erro:empty { display: none; }
 .ct-grade li .btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .4) 50%, transparent 65%); translate: -100% 0; pointer-events: none; }
 .ct-grade li:hover .btn::after { translate: 100% 0; transition: translate .7s ease; }
 .ct-grade li:hover strong { scale: 1.04; }
-.ct-grade strong { transform-origin: left; transition: scale .25s; }
 .ct-trio article { transition: translate .25s, box-shadow .25s; }
 .ct-trio article:hover { translate: 0 -5px; box-shadow: 0 18px 40px color-mix(in srgb, var(--red) 14%, transparent); }
 .ct-duvidas details[open] p { animation: ct-sobe .35s ease-out; }
@@ -1497,3 +1453,187 @@ form.rapido-tela .erro:empty { display: none; }
 }
 @media (max-width: 860px) and (max-height: 760px) { .lpu.so-card .lpu-exemplo ul { display: none; } }
 
+/* Cartão de carta: o mesmo na landing page e na página de cartas. */
+.carta-base { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: var(--ink); }
+.carta-base small { margin-top: 6px; color: var(--muted); font-size: .74rem; }
+.carta-base strong { font-size: clamp(1.6rem, 4.6vh, 2.3rem); line-height: 1.1; color: var(--red); font-variant-numeric: tabular-nums; transition: scale .25s; }
+.carta-base dl { align-self: stretch; margin: 8px 0 10px; border-top: 1px solid var(--line); }
+.carta-base dl div { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; padding-block: 3px; font-size: .82rem; border-bottom: 1px solid var(--line); }
+.carta-base dt { color: var(--muted); }
+.carta-base dd { margin: 0; min-width: 0; font-weight: 700; text-align: right; }
+.carta-base .btn { align-self: stretch; margin-top: auto; padding: 11px 12px; font-size: .92rem; text-align: center; }
+.carta-base em { min-height: 1.3em; font-size: .68rem; font-style: normal; color: var(--muted); }
+@media (max-width: 860px) and (max-height: 760px) {
+  .cartas-faixa .carta-base { gap: 1px; }
+  .cartas-faixa .carta-base small { margin-top: 0; }
+  .cartas-faixa .carta-base strong { font-size: 1.7rem; }
+  .cartas-faixa .carta-base dl { margin: 4px 0 8px; }
+  .cartas-faixa .carta-base dl div { min-height: 24px; padding-block: 2px; font-size: .78rem; }
+  .cartas-faixa .carta-base .btn { padding-block: 8px; }
+}
+/* No editor a página de cartas fica parada, para clicar e escrever. */
+.editando .ct-giro { animation: none; }
+.editando .ct-giro .bilhete-verso { display: none; }
+
+.carta-base dl div { height: 34px; }
+.carta-base .adm-logo { display: block; margin-left: auto; }
+@media (max-width: 860px) and (max-height: 760px) { .cartas-faixa .carta-base dl div { height: 28px; } .cartas-faixa .carta-base .adm-logo[src$="itau.svg"] { height: 24px; } }
+.recursos-minimo { display: block; margin-top: 4px; font-size: .72rem; color: var(--muted); text-align: center; }
+.recursos input[aria-invalid="true"] ~ .recursos-minimo { color: var(--red); font-weight: 700; }
+.recursos-acoes { display: grid; gap: 8px; }
+.recursos-acoes .btn { width: 100%; text-align: center; }
+
+@media (max-width: 860px) {
+  .recursos-acoes .btn { padding-block: 11px; }
+}
+.rapido { scroll-margin-block: 84px 100px; }
+
+/* Bilhete da análise: a carta lacrada, o aviso e, abaixo do picote, o convite para a conversa. */
+.bilhete { display: grid; justify-items: center; padding: 16px 18px 0; }
+.bilhete::before { content: ""; position: absolute; inset: 7px; z-index: -1; border: 1px solid rgb(255 214 120 / .45); border-radius: 16px; }
+.lacrada { position: relative; margin-bottom: 14px; }
+.lacrada > div { position: relative; overflow: hidden; display: grid; align-content: space-between; width: 178px; aspect-ratio: 1.6; padding: 11px 13px; text-align: left; border-radius: 13px; background: linear-gradient(135deg, #fff6dc, #f0c96b 45%, #c8922c); color: #3d2503; box-shadow: 0 14px 28px rgb(0 0 0 / .45); rotate: -5deg; animation: lacrada-flutua 3.6s ease-in-out infinite; }
+.lacrada > div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / .85) 50%, transparent 62%); translate: -100% 0; animation: lacrada-brilho 3.6s 1.6s ease-in-out infinite; }
+.lacrada img { width: 56px; height: auto; filter: brightness(0) opacity(.75); }
+.lacrada i { position: absolute; top: 11px; right: 13px; width: 24px; height: 17px; border-radius: 4px; border: 1px solid rgb(61 37 3 / .4); background: linear-gradient(90deg, transparent 46%, rgb(61 37 3 / .35) 46% 54%, transparent 54%), linear-gradient(#fbe7ae, #d9a84a); }
+.lacrada span { font-size: 1.3rem; font-weight: 800; letter-spacing: .04em; }
+.lacrada div small { font-size: .56rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.lacrada em { position: absolute; right: -14px; top: -14px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: #1faa53; border: 3px solid #fff; box-shadow: 0 6px 16px rgb(0 0 0 / .35); animation: lacrada-selo .6s 1.3s cubic-bezier(.34, 1.8, .5, 1) backwards; }
+.lacrada em svg { width: 20px; height: 20px; }
+/* Confete que sai de trás da carta quando o bilhete termina de virar. */
+.lacrada u { position: absolute; left: 50%; top: 50%; width: 8px; height: 15px; border-radius: 2px; background: #ffd56a; opacity: 0; pointer-events: none; animation: lacrada-confete 1.4s 1.25s cubic-bezier(.15, .7, .3, 1); }
+.lacrada u:nth-of-type(3n) { background: #7ef0a8; }
+.lacrada u:nth-of-type(3n + 1) { background: #fff; }
+.bilhete > b { font-size: 1.25rem; line-height: 1.25; text-wrap: balance; }
+.bilhete > small { position: relative; justify-self: stretch; margin-top: 12px; padding: 11px 6px 13px; border-top: 2px dashed rgb(255 255 255 / .35); font-size: .84rem; font-weight: 600; color: #7ef0a8; }
+.bilhete > small::before, .bilhete > small::after { content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: #fbf6f6; }
+.bilhete > small::before { left: -27px; }
+.bilhete > small::after { right: -27px; }
+@keyframes lacrada-flutua { 50% { translate: 0 -5px; rotate: -2deg; } }
+@keyframes lacrada-brilho { 0% { translate: -100% 0; } 30%, 100% { translate: 100% 0; } }
+@keyframes lacrada-selo { from { scale: 0; } }
+@keyframes lacrada-confete { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-20px); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-145px); } }
+/* Em telas baixas e no celular a carta vai para o lado do texto, para os botões caberem. */
+@media (max-width: 860px), (max-height: 800px) {
+  .bilhete { grid-template-columns: auto 1fr; align-items: center; justify-items: start; column-gap: 20px; padding: 14px 16px 0; text-align: left; }
+  .lacrada { margin: 0; }
+  .lacrada > div { width: 112px; padding: 7px 9px; border-radius: 9px; }
+  .lacrada img { width: 36px; }
+  .lacrada i { top: 7px; right: 9px; width: 16px; height: 12px; }
+  .lacrada span { font-size: .84rem; }
+  .lacrada div small { font-size: .42rem; }
+  .lacrada em { width: 28px; height: 28px; right: -11px; top: -11px; border-width: 2px; }
+  .lacrada em svg { width: 15px; height: 15px; }
+  .bilhete > b { font-size: .98rem; }
+  .bilhete > small { grid-column: 1 / -1; text-align: center; margin-top: 10px; padding-block: 8px 10px; font-size: .76rem; }
+  .bilhete > small::before { left: -25px; }
+  .bilhete > small::after { right: -25px; }
+}
+@media (prefers-reduced-motion: reduce) { .lacrada > div, .lacrada > div::after, .lacrada em { animation: none; } .lacrada u { display: none; } }
+
+.lacrada i { top: 42%; }
+
+/* Página de cartas no celular: topo curto, cartas logo em seguida e cartões compactos. */
+.ct-abrir { display: none; }
+@media (max-width: 640px) {
+  .ct { display: flex; flex-direction: column; }
+  .ct > * { order: 5; }
+  .ct > .ct-topo { order: 0; }
+  .ct > .ct-capa { order: 1; padding-block: 18px 20px; }
+  .ct > .ct-vitrine { order: 2; padding-block: 18px 32px; }
+  .ct > .ct-faixa { order: 3; }
+  .ct > #o-que-e { order: 4; }
+  .ct > .ct-rodape { order: 6; }
+  .ct > .ct-largura { width: calc(100% - 32px); }
+  .ct-topo > div { padding-block: 9px; }
+  .ct-topo img { height: 20px; }
+  .ct-capa h1 { margin: 10px 0 0; font-size: 1.5rem; }
+  /* A busca do topo repete o filtro de crédito, que fica logo abaixo. */
+  .ct-capa p, .ct-capa .ct-giro, .ct-vitrine .ct-intro { display: none; }
+  .ct-vitrine h2 { font-size: 1.3rem; }
+  .ct-filtros { margin-top: 12px; gap: 10px; }
+  .ct-filtros .ct-tipos button { padding: 7px 8px; }
+  .ct-filtros:not(.aberto) .ct-campos label:nth-child(n+2), .ct-filtros:not(.aberto) .ct-adm { display: none; }
+  .ct-filtros:not(.aberto) .ct-campos { grid-template-columns: minmax(0, 1fr); }
+  .ct-abrir { display: block; padding: 9px 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--red) 45%, #fff); font-size: .8rem; font-weight: 700; color: var(--red); }
+  .ct-conta { font-size: .78rem; }
+
+  .ct-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .ct .ct-grade .carta-base { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "adm tipo" "rotulo entrada" "valor entrada" "parcelas botao" "codigo botao"; align-items: center; gap: 0 10px; padding: 12px 14px; border-radius: 16px; text-align: left; }
+  .ct .ct-grade .carta-base dl { display: contents; }
+  .ct .ct-grade .carta-base dl div { display: block; height: auto; min-height: 0; padding: 0; border: 0; }
+  .ct .ct-grade .carta-base dd { text-align: inherit; }
+  .ct .ct-grade .carta-base dl div:nth-child(1) { grid-area: entrada; text-align: right; }
+  .ct .ct-grade .carta-base dl div:nth-child(1) dt { font-size: .68rem; }
+  .ct .ct-grade .carta-base dl div:nth-child(1) dd { font-size: .92rem; }
+  .ct .ct-grade .carta-base dl div:nth-child(2) { grid-area: parcelas; align-self: end; margin-top: 4px; }
+  .ct .ct-grade .carta-base dl div:nth-child(3) { grid-area: adm; margin-bottom: 8px; min-height: 22px; font-size: .86rem; }
+  .ct .ct-grade .carta-base dl div:nth-child(2) dt, .ct .ct-grade .carta-base dl div:nth-child(3) dt { display: none; }
+  .ct .ct-grade .carta-base .adm-logo { margin: 0; }
+  .ct .ct-grade .carta-base .carta-tipo { grid-area: tipo; justify-self: end; margin-bottom: 8px; padding: 2px 9px; font-size: .66rem; }
+  .ct .ct-grade .carta-base .carta-tipo svg { width: 13px; height: 13px; }
+  .ct .ct-grade .carta-base > small { grid-area: rotulo; margin: 0; font-size: .68rem; }
+  .ct .ct-grade .carta-base > strong { grid-area: valor; font-size: 1.45rem; }
+  .ct .ct-grade .carta-base > em { grid-area: codigo; align-self: start; }
+  .ct .ct-grade .carta-base .btn { grid-area: botao; align-self: end; justify-self: end; width: auto; margin: 0; padding: 9px 14px; font-size: .8rem; }
+}
+
+/* Conversar agora ou ser chamado depois: lado a lado, com o mesmo peso. */
+.recursos-acoes { grid-template-columns: 1fr 1fr; }
+.rapido .recursos-acoes .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 12px 8px; font-size: .84rem; line-height: 1.2; text-align: center; }
+.recursos-acoes .btn::before { flex: none; }
+@media (max-width: 380px) { .rapido .recursos-acoes .btn { font-size: .76rem; } .recursos-acoes .btn.zap::after { display: none; } }
+
+
+/* No celular, "mais cartas" e WhatsApp dividem a linha. */
+@media (max-width: 860px) {
+  .lpu .cartas-acoes { flex-wrap: nowrap; gap: 8px; width: 100%; }
+  .lpu .cartas-acoes .btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 8px; font-size: .8rem; line-height: 1.2; text-align: center; }
+}
+@media (max-width: 420px) { .lpu .cartas-acoes .btn span, .lpu .cartas-acoes .btn.zap::after { display: none; } }
+/* O botão flutuante fica no canto: a linha dos dois termina antes dele. */
+@media (max-width: 860px) { .lpu .cartas-acoes { padding-right: 56px; } }
+@media (max-width: 860px) { .lpu .cartas-acoes .btn { white-space: normal; } }
+@media (max-width: 380px) { .lpu .cartas-acoes .btn { font-size: .74rem; padding-inline: 6px; } }
+
+/* Entrada: uma linha só, para os controles da simulação continuarem à vista. */
+.recursos-acoes .btn:only-child { grid-column: 1 / -1; }
+
+.rapido-passos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 380px) { .rapido-passos li { font-size: .6rem; letter-spacing: 0; } }
+.carta-base { cursor: pointer; }
+a.btn[data-track="whatsapp-carta"] { display: block; }
+
+/* "Tenho recursos próprios": ligado, encolhe para a esquerda e o campo da entrada abre na mesma linha. */
+.linha-entrada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0fr); gap: 0; transition: grid-template-columns .5s cubic-bezier(.22, 1, .36, 1), gap .5s; }
+.linha-entrada.ligada { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; }
+.linha-entrada .chave { min-width: 0; line-height: 1.2; transition: border-color .25s, padding .4s, font-size .4s; }
+.linha-entrada.ligada .chave { gap: 8px; padding: 7px 10px 7px 14px; font-size: .76rem; }
+.entrada { min-width: 0; overflow: hidden; visibility: hidden; opacity: 0; translate: 24px 0; transition: opacity .3s, translate .5s cubic-bezier(.22, 1, .36, 1), visibility 0s .5s; }
+.ligada .entrada { visibility: visible; opacity: 1; translate: none; transition: opacity .35s .15s, translate .5s .1s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+.entrada input { box-sizing: border-box; width: 100%; height: 100%; min-width: 0; padding: 4px 10px; font: inherit; font-size: 1.05rem; font-weight: 700; text-align: center; color: var(--red); border: 2px solid var(--line); border-radius: 99px; background: #fff; }
+.entrada input::placeholder { font-size: .84rem; font-weight: 500; color: var(--muted); }
+.entrada input:focus, .entrada input[aria-invalid="true"] { outline: none; border-color: var(--red); }
+.entrada-aviso { display: block; margin-bottom: 6px; font-size: .68rem; text-align: right; color: var(--muted); }
+.entrada-aviso.erro { color: var(--red); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .linha-entrada, .entrada, .linha-entrada .chave { transition: none !important; } }
+
+/* O nome da opção fica em uma linha: a coluna dele é maior que a do campo. */
+.linha-entrada.ligada { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.linha-entrada .chave span { white-space: nowrap; }
+.linha-entrada.ligada .chave { gap: 8px; padding: 10px 8px 10px 14px; font-size: .76rem; }
+.linha-entrada.ligada .chave i { width: 32px; height: 18px; }
+.linha-entrada.ligada .chave i::after { width: 12px; height: 12px; }
+.linha-entrada.ligada .chave[aria-checked="true"] i::after { translate: 14px 0; }
+.entrada input { caret-color: var(--red); }
+/* Vazio, o cursor pisca antes do texto de ajuda. */
+.entrada input:placeholder-shown { text-align: left; padding-left: 14px; }
+@media (max-width: 400px) {
+  .linha-entrada.ligada { gap: 6px; }
+  .linha-entrada.ligada .chave { gap: 6px; padding-inline: 10px 6px; font-size: .7rem; }
+  .entrada input { font-size: .92rem; padding-inline: 6px; }
+  .entrada input:placeholder-shown { padding-left: 10px; }
+  .entrada input::placeholder { font-size: .74rem; }
+}
+
+@media (max-width: 370px) { .entrada input { font-size: .82rem; padding-inline: 2px; } }

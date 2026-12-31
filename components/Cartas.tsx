@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Conteudo } from "@/lib/content";
 import { reais, TIPOS, type Carta } from "@/lib/cartas";
 import { marcas, type Estilos } from "@/lib/estilos";
-import Administradora from "./Administradora";
+import CartaContemplada from "./CartaContemplada";
 import Destaque from "./Destaque";
-import Icone from "./Icone";
 import PedidoCarta from "./PedidoCarta";
 import { linkWhatsApp } from "./WhatsApp";
 
 // Vitrine de cartas contempladas: filtro em cima e cartões que passam para o lado.
-export default function Cartas({ virar, cartas, lp, whatsapp, estilos, editar, extras }: {
+export default function Cartas({ virar, cartas, lp, whatsapp, estilos, editar, extras, botao }: {
+  botao: string;
   extras: Conteudo["contempladas"]["administradoras"]; virar: boolean; cartas: Carta[]; lp: Conteudo["lp"]; whatsapp: string; estilos: Estilos; editar: boolean;
 }) {
   const { ed, est } = marcas(estilos, editar);
@@ -52,17 +52,8 @@ export default function Cartas({ virar, cartas, lp, whatsapp, estilos, editar, e
         <ul ref={trilho} className={girar ? "virando" : undefined} data-track="cartas-lp" onScroll={esfumar}>
           {vistas.map((c, i) => (
             <li key={c.id} style={{ "--d": `${Math.min(i, 5) * (girar ? 0.18 : 0.08)}s` } as React.CSSProperties}>
-              <div className="carta-frente" data-carta={editar ? c.id : undefined} {...est("cartao:lp.carta")}>
-              <span className="carta-tipo"><Icone nome={c.tipo === "imovel" ? "casa" : "carro"} />{TIPOS[c.tipo]}</span>
-              <small>Crédito</small>
-              <strong>{reais(c.credito)}</strong>
-              <dl>
-                <div><dt>Entrada</dt><dd>{c.entrada === null ? "Sob consulta" : reais(c.entrada)}</dd></div>
-                <div><dt>Parcelas</dt><dd>{c.parcelas}x {reais(c.parcela)}</dd></div>
-                {c.administradora && <div><dt>Administradora</dt><dd><Administradora nome={c.administradora} extras={extras} /></dd></div>}
-              </dl>
-              <button type="button" className="btn" data-track="carta-interesse" onClick={() => !editar && setEscolhida(c)} {...est("botao:lp.carta")}>{lp.cartasBotao} <span aria-hidden="true">→</span></button>
-              {c.codigo && <em>Cód. {c.codigo}</em>}
+              <div className="carta-frente carta-base" data-carta={editar ? c.id : undefined} data-track="carta-interesse" onClick={() => !editar && setEscolhida(c)} {...est("cartao:lp.carta")}>
+                <CartaContemplada carta={c} botao={botao} extras={extras} estilos={estilos} editar={editar} whatsapp={whatsapp} />
               </div>
               {girar && <div className="carta-verso" aria-hidden="true"><img src="/brand/conq-logo-white.svg" alt="" /></div>}
             </li>

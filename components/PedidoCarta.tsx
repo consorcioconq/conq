@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { reais, TIPOS, type Carta } from "@/lib/cartas";
+import { mensagemDaCarta, reais, TIPOS, type Carta } from "@/lib/cartas";
 import type { Conteudo } from "@/lib/content";
 import { mascara } from "@/lib/mascara";
 import Administradora, { logoDe } from "./Administradora";
@@ -17,8 +17,7 @@ export default function PedidoCarta({ carta, recursos = 0, extras, lp, whatsapp,
   const [pronto, setPronto] = useState(false);
   useEffect(() => { if (!janela.current?.open) janela.current?.showModal(); }, []);
 
-  const resumo = `${TIPOS[carta.tipo].toLowerCase()}, crédito de ${reais(carta.credito)}, ${carta.parcelas}x de ${reais(carta.parcela)}${carta.codigo ? `, cód. ${carta.codigo}` : ""}`;
-  const zap = linkWhatsApp(whatsapp, `Olá! Tenho interesse na carta contemplada: ${resumo}.`);
+  const zap = linkWhatsApp(whatsapp, mensagemDaCarta(carta));
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

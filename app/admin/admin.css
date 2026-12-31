@@ -63,7 +63,7 @@
 /* Editor */
 .adm:has(.ed) { max-width: none; padding-bottom: 20px; }
 .ed-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; font-size: .86rem; }
-.ed-barra span { margin-right: auto; color: var(--muted); }
+.ed-barra > span { flex: 1 1 180px; min-width: 0; color: var(--muted); }
 .ed-barra .btn { color: #fff; }
 .ed-corpo { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 16px; height: calc(100dvh - 150px); min-height: 480px; }
 .ed-form { overflow-y: auto; padding-right: 6px; }
@@ -137,3 +137,7 @@ article.lead:target { outline: 2px solid var(--red); }
 .comparar { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .comparar th, .comparar td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--line); }
 .comparar td:not(:first-child), .comparar th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.ed-paginas { display: flex; gap: 4px; }
+.filtros form { display: flex; gap: 6px; }
+.filtros input, .filtros button { font: inherit; font-size: .84rem; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; background: #fff; }
+

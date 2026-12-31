@@ -16,7 +16,10 @@ export default async function Previa({ searchParams }: { searchParams: Promise<{
   // "demo" mostra o rascunho com as cartas de demonstração.
   const cartas = async () => (demo ? cartasDeDemonstracao(await cartasDisponiveis()) : cartasDisponiveis());
   const aviso = demo && <AvisoDemonstracao />;
-  if (pagina === "contempladas") return <><Contempladas c={c} cartas={await cartas()} />{aviso}</>;
+  if (pagina === "contempladas") {
+    if (ver || demo) return <><Contempladas c={c} cartas={await cartas()} />{aviso}</>;
+    return <><Contempladas c={c} cartas={await cartasDisponiveis()} editar /><EdicaoNaPrevia /></>;
+  }
   // "ver" mostra o rascunho como o visitante veria, sem as marcas de edição.
   if (lp && ver) return <><Landing c={c} cartas={await cartas()} />{aviso}</>;
   return (

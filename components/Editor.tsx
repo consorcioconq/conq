@@ -156,13 +156,19 @@ function Lista({ campo, itens, mudar, base }: { campo: Extract<Campo, { tipo: "l
   );
 }
 
+type Pagina = "site" | "lp" | "contempladas";
+const PAGINAS: [Pagina, string][] = [["site", "Site"], ["lp", "Landing page"], ["contempladas", "Página de cartas"]];
+// Painel que já vem aberto ao entrar no editor de cada página.
+const PRINCIPAL: Record<Pagina, string> = { site: "", lp: "lp", contempladas: "contempladas" };
+
 type Selecao = { chave: string; caminho: string; imagem: string; emLinha: boolean; niveis: string[]; agora: Record<string, string | number>; caixa: { x: number; y: number; w: number; h: number } | null };
 
-export default function Editor({ inicial, temRascunho, versoes, lpInicial = false }: { lpInicial?: boolean; inicial: Conteudo; temRascunho: boolean; versoes: { id: number; data: string }[] }) {
+export default function Editor({ inicial, temRascunho, versoes, paginaInicial = "site" }: { paginaInicial?: Pagina; inicial: Conteudo; temRascunho: boolean; versoes: { id: number; data: string }[] }) {
   const [c, setC] = useState(inicial);
   const [estado, setEstado] = useState(temRascunho ? "Há um rascunho ainda não publicado" : "Tudo publicado");
   const [celular, setCelular] = useState(false);
-  const [naLp, setNaLp] = useState(lpInicial);
+  const [pagina, setPagina] = useState(paginaInicial);
+  const naLp = pagina === "lp", nasCartas = pagina === "contempladas";
   const [escala, setEscala] = useState(0.5);
   const moldura = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLIFrameElement>(null);
@@ -210,12 +216,12 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
     form.scrollTo({ top: form.scrollTop + alvo.getBoundingClientRect().top - form.getBoundingClientRect().top - 90, behavior: "smooth" });
   }, [sel?.chave, sel?.caminho, sel?.imagem]);
 
-  // Quem entra pelo "Editor da landing page" já encontra os textos dela abertos.
-  useEffect(() => {
-    if (!lpInicial) return;
-    const painel = formulario.current?.querySelector<HTMLDetailsElement>('[data-painel="lp"]');
+  // Quem entra pelo editor de uma página já encontra os textos dela abertos.
+  const abrirPrincipal = (qual: Pagina) => {
+    const painel = formulario.current?.querySelector<HTMLDetailsElement>(`[data-painel="${PRINCIPAL[qual]}"]`);
     if (painel) painel.open = true;
-  }, []);
+  };
+  useEffect(() => abrirPrincipal(pagina), [pagina]);
 
   // Leva direto ao campo do número.
   const abrirWhatsApp = () => {
@@ -226,15 +232,12 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
     painel.querySelector("input")?.focus({ preventScroll: true });
   };
 
-  // Alterna a prévia entre o site e a landing page.
-  const trocarPagina = () => {
+  const trocarPagina = (qual: Pagina) => {
     setSel(null);
+    setCarta(null);
     rolagem.current = 0;
-    setNaLp(!naLp);
-    const painel = formulario.current?.querySelector<HTMLDetailsElement>('[data-painel="lp"]');
-    if (!painel) return;
-    painel.open = !naLp;
-    if (!naLp) painel.scrollIntoView({ block: "start", behavior: "smooth" });
+    setPagina(qual);
+    formulario.current?.scrollTo({ top: 0 });
   };
 
   const semRecarregar = (mudanca: (c: Conteudo) => Conteudo) => setC((antes) => {
@@ -346,7 +349,9 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
     <div className="ed">
       <div className="ed-barra">
         <span role="status">{estado} · Na prévia, clique em qualquer item para editar.</span>
-        <button type="button" className="ed-botao" onClick={trocarPagina}>{naLp ? "Editar o site" : "Editar a landing page"}</button>
+        <div className="ed-paginas" role="group" aria-label="Página que está sendo editada">
+          {PAGINAS.map(([k, nome]) => <button key={k} type="button" className="ed-botao ed-opcao" aria-pressed={pagina === k} onClick={() => trocarPagina(k)}>{nome}</button>)}
+        </div>
         <button type="button" className="ed-botao" onClick={() => enviar({ tipo: "conq:selecionar", chave: "pagina" })}>Estilo da página</button>
         <button type="button" className="ed-botao" onClick={abrirWhatsApp}>WhatsApp</button>
         <button type="button" className="ed-botao" onClick={() => setCelular(!celular)}>{celular ? "Ver no computador" : "Ver no celular"}</button>
@@ -365,8 +370,12 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
               </div>
               <p className="ed-dica"><a href="/admin/previa?pagina=lp&ver=1" target="_blank" rel="noopener">Testar o rascunho como visitante</a>. No site, a troca vale depois de Publicar.</p>
             </div>
-            <h2>Cartas contempladas</h2>
-            <p className="ed-dica">A página completa fica em <a href="/contempladas" target="_blank" rel="noopener">/contempladas</a>; os textos dela estão em "Página de contempladas". <a href="/admin/previa?pagina=contempladas" target="_blank" rel="noopener">Ver o rascunho</a> ou <a href="/admin/previa?pagina=contempladas&demo=1" target="_blank" rel="noopener">ver demonstração com logos de bancos</a>.</p>
+          </>}
+          {(naLp || nasCartas) && <>
+            <h2>{nasCartas ? "Cartas" : "Cartas contempladas"}</h2>
+            {nasCartas
+              ? <p className="ed-dica">Clique numa carta na prévia para editar os dados dela. <a href="/admin/previa?pagina=contempladas&ver=1" target="_blank" rel="noopener">Testar o rascunho como visitante</a> ou <a href="/admin/previa?pagina=contempladas&demo=1" target="_blank" rel="noopener">ver demonstração com logos de bancos</a>.</p>
+              : <p className="ed-dica">A página completa fica em <a href="/contempladas" target="_blank" rel="noopener">/contempladas</a> e tem editor próprio: use "Página de cartas", no alto.</p>}
             <div ref={areaCartas}>
               {carta && (
                 <div className="ed-secao card marcado">
@@ -383,8 +392,8 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
               <p className="ed-dica"><Link href="/admin/cartas">Ver todas, marcar como vendida ou excluir</Link></p>
             </details>
           </>}
-          {!naLp && <h2>Página: ordem, visibilidade e layout</h2>}
-          {!naLp && c.secoes.map((s, i) => {
+          {pagina === "site" && <h2>Página: ordem, visibilidade e layout</h2>}
+          {pagina === "site" && c.secoes.map((s, i) => {
             const info = SECOES_SITE[s.id as SecaoId];
             const p = PAINEIS.find((x) => x.id === s.id);
             return (
@@ -402,8 +411,8 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
               </details>
             );
           })}
-          <h2>{naLp ? "Textos e opções" : "Ajustes gerais"}</h2>
-          {PAINEIS.filter((p) => !idsSecoes.has(p.id) && (!naLp || ["lp", "contempladas", "whatsapp", "privacidade"].includes(p.id))).map((p) => (
+          <h2>{pagina === "site" ? "Ajustes gerais" : "Textos e opções"}</h2>
+          {PAINEIS.filter((p) => !idsSecoes.has(p.id) && (pagina === "site" ? p.id !== "contempladas" : (naLp ? ["lp", "whatsapp", "privacidade"] : ["contempladas", "whatsapp"]).includes(p.id))).map((p) => (
             <details key={p.id} className="ed-secao card" data-painel={p.id} data-chave={p.chave}><summary><b>{p.nome}</b></summary>
               {p.id === "whatsapp" && (
                 <p className="ed-dica" role="status">
@@ -429,7 +438,7 @@ export default function Editor({ inicial, temRascunho, versoes, lpInicial = fals
         </div>
         <div className="ed-previa" ref={moldura}>
           <div style={{ width: largura * escala, margin: "0 auto", height: "100%", overflow: "hidden" }}>
-            <iframe ref={quadro} src={naLp ? "/admin/previa?pagina=lp" : "/admin/previa"} title="Pré-visualização" style={{ width: largura, height: `${100 / escala}%`, transform: `scale(${escala})` }}
+            <iframe ref={quadro} src={pagina === "site" ? "/admin/previa" : `/admin/previa?pagina=${pagina}`} title="Pré-visualização" style={{ width: largura, height: `${100 / escala}%`, transform: `scale(${escala})` }}
               onLoad={() => quadro.current?.contentWindow?.scrollTo({ top: rolagem.current, behavior: "instant" })} />
           </div>
           {sel && (
